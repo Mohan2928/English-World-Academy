@@ -10,7 +10,7 @@ SECRET_KEY = "django-insecure-5ykzs_tt&v$a6hr-(3=d$u=@v%)#ys4f-hy1i8e@$n4$9%snh(
 
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 # -------------------------------------------------
 # Installed Apps
