@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- ================= HERO SECTION ================= -->
+
+<section class="page-hero">
+
+    <div class="page-hero-bg">
+        <img src="{% static 'images/eng3.jpg' %}" alt="English World Academy Gallery">
+    </div>
+
+    <div class="container">
+
+        <div class="page-hero-content">
+
+            <span class="hero-badge">
+                <i class="bi bi-images"></i>
+                Gallery
+            </span>
+
+            <h1 class="hero-title">
+                Our Gallery
+            </h1>
+
+            <p class="hero-description">
+                Explore our classrooms, learning activities, and memorable moments at
+                English World Academy.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= GALLERY ================= -->
+
+<section class="gallery-page">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <span class="section-badge">
+                <i class="bi bi-camera-fill me-2"></i>
+                Gallery
+            </span>
+
+            <h2 class="section-title mt-3">
+                Learning Through Experience
+            </h2>
+
+            <p class="section-description">
+                A glimpse into our classrooms, student activities, speaking sessions,
+                and academy events.
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            {% for image in images %}
+
+            <div class="col-lg-4 col-md-6">
+
+                <div class="gallery-card">
+
+                    <a href="{{ image.image.url }}" target="_blank">
+
+                        <img src="{{ image.image.url }}"
+                             alt="{{ image.title }}">
+
+                    </a>
+
+                    <div class="gallery-overlay">
+
+                        <h4>{{ image.title }}</h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="col-12">
+
+                <div class="contact-form-wrapper text-center p-5">
+
+                    <div class="display-1 mb-3">
+                        🖼️
+                    </div>
+
+                    <h3 class="fw-bold">
+                        No Gallery Images Available
+                    </h3>
+
+                    <p class="text-muted">
+                        Images will appear here after they are uploaded through
+                        the Django Admin panel.
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

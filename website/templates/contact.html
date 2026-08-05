@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="about-hero">
+<div class="container">
+<div class="about-content text-center mx-auto">
+<span class="about-tag">Get In Touch</span>
+<h1>Contact <span>English World Academy</span></h1>
+<p>We'd love to hear from you. Contact us for admissions, courses and enquiries.</p>
+</div></div></section>
+
+<section class="contact-page">
+<div class="container">
+<div class="row g-4 mb-5">
+<div class="col-md-4"><div class="contact-card"><div class="contact-icon"><i class="bi bi-geo-alt-fill"></i></div><h4>Address</h4><p>#66 Srinivas Nilaya,<br>Lingyat Bhavan,<br>Near Kadamba PG,<br>2nd Cross, Jay Nagar,<br>Dharwad - 580001</p></div></div>
+<div class="col-md-4"><div class="contact-card"><div class="contact-icon"><i class="bi bi-telephone-fill"></i></div><h4>Phone</h4><p><a href="tel:+918105988716">+91 81059 88716</a></p></div></div>
+<div class="col-md-4"><div class="contact-card"><div class="contact-icon"><i class="bi bi-envelope-fill"></i></div><h4>Email</h4><p><a href="mailto:info@englishworldacademy.com">info@englishworldacademy.com</a></p></div></div>
+</div>
+
+<div class="row g-5 align-items-center">
+<div class="col-lg-5">
+<div class="contact-image">
+<img src="/static/images/contact.jpg" alt="Contact">
+<div class="contact-badge">Admissions Open</div>
+</div>
+</div>
+
+<div class="col-lg-7">
+<div class="contact-form-wrapper">
+<h2>Send Us a Message</h2>
+<p>Fill out the form below.</p>
+{% if messages %}{% for message in messages %}
+<div class="alert alert-success">{{ message }}</div>
+{% endfor %}{% endif %}
+<form method="POST" class="contact-form">
+{% csrf_token %}
+<div class="row">
+<div class="col-md-6 mb-3"><label>Full Name</label>{{ form.full_name }}</div>
+<div class="col-md-6 mb-3"><label>Email</label>{{ form.email }}</div>
+</div>
+<div class="mb-3"><label>Phone</label>{{ form.phone }}</div>
+<div class="mb-4"><label>Message</label>{{ form.message }}</div>
+<button type="submit" class="contact-submit"><i class="bi bi-send-fill me-2"></i>Send Message</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="map-section">
+<div class="container">
+<div class="map-wrapper">
+<iframe src="https://www.google.com/maps?q=Dharwad,Karnataka&output=embed" loading="lazy" allowfullscreen></iframe>
+</div>
+</div>
+</section>
+{% endblock %}

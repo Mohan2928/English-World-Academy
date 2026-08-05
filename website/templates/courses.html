@@ -1,0 +1,512 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+
+<!-- ================= HERO SECTION ================= -->
+
+<section class="page-hero">
+
+    <div class="page-hero-bg">
+        <img src="{% static 'images/hero-banner.jpg' %}" alt="English World Academy">
+    </div>
+
+    <div class="container">
+
+        <div class="page-hero-content">
+
+            <span class="hero-badge">
+                <i class="bi bi-mortarboard-fill"></i>
+                Our Courses
+            </span>
+
+            <h1 class="hero-title">
+                Choose the Right Course
+                <span>for Your Future</span>
+            </h1>
+
+            <p class="hero-description">
+                Professional English training designed to improve your
+                communication, build confidence and achieve your goals.
+            </p>
+
+            <div class="page-hero-features">
+
+                <div class="page-hero-feature">
+                    <i class="bi bi-person-workspace"></i>
+                    <span>Expert Trainers</span>
+                </div>
+
+                <div class="page-hero-feature">
+                    <i class="bi bi-book"></i>
+                    <span>Practical Learning</span>
+                </div>
+
+                <div class="page-hero-feature">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span>Proven Results</span>
+                </div>
+
+                <div class="page-hero-feature">
+                    <i class="bi bi-briefcase-fill"></i>
+                    <span>Career Success</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= COURSES ================= -->
+
+<section id="courses" class="courses-page">
+
+<div class="container">
+
+<div class="text-center mb-5">
+
+<span class="section-badge">
+    <i class="bi bi-mortarboard-fill me-2"></i>
+    Professional Training Programs
+</span>
+
+<h2 class="section-title mt-3">
+Choose the Right Course
+</h2>
+
+<p class="section-description">
+Practical English training that helps you communicate confidently,
+crack competitive exams and build your career.
+</p>
+
+</div>
+
+<div class="row g-4">
+
+<!-- COURSE 1 -->
+
+<div class="col-lg-4 col-md-6">
+
+<div class="course-box">
+
+<div class="course-box-image">
+
+<img src="{% static 'images/spoken.jpg' %}" alt="Spoken English">
+
+<div class="course-box-overlay"></div>
+
+<span class="course-category">POPULAR</span>
+
+</div>
+
+<div class="course-box-content">
+
+<h3>Spoken English</h3>
+
+<p>
+Improve your English speaking confidence through interactive classroom sessions and practical communication.
+</p>
+
+<ul class="course-features">
+
+<li><i class="bi bi-check"></i> Daily Conversation Practice</li>
+<li><i class="bi bi-check"></i> Pronunciation & Fluency</li>
+<li><i class="bi bi-check"></i> Vocabulary Building</li>
+<li><i class="bi bi-check"></i> Listening Activities</li>
+<li><i class="bi bi-check"></i> Confidence Building</li>
+
+</ul>
+
+<div class="course-footer">
+
+<span class="course-duration">
+<i class="bi bi-clock-fill"></i>
+90 Days
+</span>
+
+<span class="course-students">
+<i class="bi bi-building"></i>
+Offline
+</span>
+
+</div>
+
+<a href="{% url 'contact' %}" class="course-enroll">
+    Enroll Now
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- COURSE 2 -->
+
+<div class="col-lg-4 col-md-6">
+
+<div class="course-box">
+
+<div class="course-box-image">
+
+<img src="{% static 'images/govexam.jpg' %}" alt="Competitive English">
+
+<div class="course-box-overlay"></div>
+
+<span class="course-category">HOT</span>
+
+</div>
+
+<div class="course-box-content">
+
+<h3>Competitive English</h3>
+
+<p>
+Special coaching for competitive examinations with grammar, vocabulary, comprehension and previous year question practice.
+</p>
+
+<ul class="course-features">
+
+<li><i class="bi bi-check"></i> KPSC, SDA & FDA</li>
+<li><i class="bi bi-check"></i> PDO, PSI & Police</li>
+<li><i class="bi bi-check"></i> Grammar & Vocabulary</li>
+<li><i class="bi bi-check"></i> Reading Comprehension</li>
+<li><i class="bi bi-check"></i> Question Paper Practice</li>
+
+</ul>
+
+<div class="course-footer">
+
+<span class="course-duration">
+<i class="bi bi-clock-fill"></i>
+90 Days
+</span>
+
+<span class="course-students">
+<i class="bi bi-award-fill"></i>
+Govt Exams
+</span>
+
+</div>
+
+<a href="{% url 'contact' %}" class="course-enroll">
+    Enroll Now
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- COURSE 3 -->
+
+<div class="col-lg-4 col-md-6">
+
+<div class="course-box">
+
+<div class="course-box-image">
+
+<img src="{% static 'images/personality.jpg' %}" alt="Personality Development">
+
+<div class="course-box-overlay"></div>
+
+<span class="course-category">CAREER</span>
+
+</div>
+
+<div class="course-box-content">
+
+<h3>Personality Development</h3>
+
+<p>
+Develop confidence, leadership qualities, professional etiquette and positive communication skills.
+</p>
+
+<ul class="course-features">
+
+<li><i class="bi bi-check"></i> Confidence Building</li>
+<li><i class="bi bi-check"></i> Body Language</li>
+<li><i class="bi bi-check"></i> Leadership Skills</li>
+<li><i class="bi bi-check"></i> Professional Etiquette</li>
+<li><i class="bi bi-check"></i> Positive Mindset</li>
+
+</ul>
+
+<div class="course-footer">
+
+<span class="course-duration">
+<i class="bi bi-clock-fill"></i>
+90 Days
+</span>
+
+<span class="course-students">
+<i class="bi bi-person-badge-fill"></i>
+Professional
+</span>
+
+</div>
+
+<a href="{% url 'contact' %}" class="course-enroll">
+    Enroll Now
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- COURSE 4 -->
+
+<div class="col-lg-4 col-md-6">
+
+<div class="course-box">
+
+<div class="course-box-image">
+
+<img src="{% static 'images/interview.jpg' %}" alt="Interview Skills">
+
+<div class="course-box-overlay"></div>
+
+<span class="course-category">JOB READY</span>
+
+</div>
+
+<div class="course-box-content">
+
+<h3>Interview Skills</h3>
+
+<p>
+Prepare confidently for HR and technical interviews with resume guidance and mock interview practice.
+</p>
+
+<ul class="course-features">
+
+<li><i class="bi bi-check"></i> HR Interview Preparation</li>
+<li><i class="bi bi-check"></i> Resume Building</li>
+<li><i class="bi bi-check"></i> Mock Interviews</li>
+<li><i class="bi bi-check"></i> Group Discussions</li>
+<li><i class="bi bi-check"></i> Corporate Etiquette</li>
+
+</ul>
+
+<div class="course-footer">
+
+<span class="course-duration">
+<i class="bi bi-clock-fill"></i>
+90 Days
+</span>
+
+<span class="course-students">
+<i class="bi bi-briefcase-fill"></i>
+Career
+</span>
+
+</div>
+
+<a href="{% url 'contact' %}" class="course-enroll">
+    Enroll Now
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- COURSE 5 -->
+
+<div class="col-lg-4 col-md-6">
+
+<div class="course-box">
+
+<div class="course-box-image">
+
+<img src="{% static 'images/communication.jpg' %}" alt="Communication & Public Speaking">
+
+<div class="course-box-overlay"></div>
+
+<span class="course-category">FEATURED</span>
+
+</div>
+
+<div class="course-box-content">
+
+<h3>Communication & Public Speaking</h3>
+
+<p>
+Improve presentation skills, public speaking, workplace communication and stage confidence.
+</p>
+
+<ul class="course-features">
+
+<li><i class="bi bi-check"></i> Public Speaking</li>
+<li><i class="bi bi-check"></i> Presentation Skills</li>
+<li><i class="bi bi-check"></i> Stage Confidence</li>
+<li><i class="bi bi-check"></i> Voice Modulation</li>
+<li><i class="bi bi-check"></i> Business Communication</li>
+
+</ul>
+
+<div class="course-footer">
+
+<span class="course-duration">
+<i class="bi bi-clock-fill"></i>
+90 Days
+</span>
+
+<span class="course-students">
+<i class="bi bi-mic-fill"></i>
+Professional
+</span>
+
+</div>
+
+<a href="{% url 'contact' %}" class="course-enroll">
+    Enroll Now
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- ================= WHY CHOOSE US ================= -->
+
+<section class="why-academy">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <span class="section-badge">
+                <i class="bi bi-patch-question-fill me-2"></i>
+                Why English World Academy?
+            </span>
+
+            <h2 class="section-title mt-3">
+                Learn with Confidence
+            </h2>
+
+            <p class="section-description">
+                We focus on practical communication, personality development and career-oriented English training.
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="choose-card h-100 text-center">
+
+                    <div class="choose-icon mx-auto">
+                        <i class="bi bi-book-fill"></i>
+                    </div>
+
+                    <h4 class="counter" data-target="5" data-suffix="+">0+</h4>
+
+                    <p>Professional Courses</p>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="choose-card h-100 text-center">
+
+                    <div class="choose-icon mx-auto">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <h4 class="counter" data-target="500" data-suffix="+">0+</h4>
+
+                    <p>Students Trained</p>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="choose-card h-100 text-center">
+
+                    <div class="choose-icon mx-auto">
+                        <i class="bi bi-clock-fill"></i>
+                    </div>
+
+                    <h4>90 Days</h4>
+
+                    <p>Course Duration</p>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="choose-card h-100 text-center">
+
+                    <div class="choose-icon mx-auto">
+                        <i class="bi bi-award-fill"></i>
+                    </div>
+
+                    <h4 class="counter" data-target="100" data-suffix="%">0%</h4>
+
+                    <p>Practical Learning</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= CALL TO ACTION ================= -->
+
+<section class="home-cta">
+
+    <div class="container">
+
+        <div class="cta-wrapper">
+
+            <h2>
+                Start Your English Learning Journey Today
+            </h2>
+
+            <p>
+                Join English World Academy and improve your communication,
+                confidence and career opportunities.
+            </p>
+
+            <div class="cta-buttons">
+
+                <a href="{% url 'contact' %}" class="cta-btn-primary">
+                    Enroll Today
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
