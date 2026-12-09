@@ -235,6 +235,11 @@ class CourseEnrollment(models.Model):
 protected_media_storage = FileSystemStorage(location=settings.PROTECTED_MEDIA_ROOT)
 
 
+def get_protected_media_storage():
+    """Return protected media FileSystemStorage resolved from settings at runtime."""
+    return FileSystemStorage(location=settings.PROTECTED_MEDIA_ROOT)
+
+
 class CourseMaterial(models.Model):
     class MaterialType(models.TextChoices):
         DOCUMENT = "document", "PDF Document / Notes"
@@ -252,7 +257,7 @@ class CourseMaterial(models.Model):
     material_type = models.CharField(max_length=20, choices=MaterialType.choices)
     file = models.FileField(
         upload_to="course_materials/%Y/%m/",
-        storage=protected_media_storage,
+        storage=get_protected_media_storage,
         null=True,
         blank=True,
     )
@@ -500,7 +505,7 @@ class ListeningComprehension(models.Model):
     description = models.TextField(blank=True)
     audio_file = models.FileField(
         upload_to="listening_audio/%Y/%m/",
-        storage=protected_media_storage,
+        storage=get_protected_media_storage,
         help_text="MP3, WAV, AAC, or OGG audio file",
     )
     duration_seconds = models.PositiveIntegerField(null=True, blank=True)
