@@ -1,0 +1,29 @@
+[Unit]
+Description=English World Academy Gunicorn Daemon
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/english_world_academy
+EnvironmentFile=/var/www/english_world_academy/.env
+ExecStart=/var/www/english_world_academy/venv/bin/gunicorn \
+          --workers 3 \
+          --threads 2 \
+          --worker-class gthread \
+          --bind 127.0.0.1:8000 \
+          --timeout 60 \
+          --access-logfile /var/log/gunicorn/ewa_access.log \
+          --error-logfile /var/log/gunicorn/ewa_error.log \
+          --capture-output \
+          academy.wsgi:application
+
+Restart=always
+RestartSec=3
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

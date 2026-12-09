@@ -1,65 +1,110 @@
-# English World Academy – Production Deployment Guide
+# English World Academy – DigitalOcean VPS Deployment Guide (Ubuntu 24.04 LTS)
 
-This guide describes the platform-neutral deployment procedure for the **English World Academy** application, comprising the Django 6 REST API backend, React 19 single-page application (SPA), and PostgreSQL 18 database.
+This guide covers deploying **English World Academy** on a **DigitalOcean Droplet** running **Ubuntu 24.04 LTS** with **Nginx**, **Gunicorn**, **Django 6 + DRF**, **PostgreSQL 18**, **React (Vite production build)**, and **Let's Encrypt HTTPS**.
 
 ---
 
-## 1. System Requirements & Architecture Overview
+## 1. Architecture Overview
 
-### Architecture
 ```
 [Client / Browser]
-        │ HTTPS (443)
+        │ HTTPS (443, Let's Encrypt)
         ▼
-[Reverse Proxy: Nginx / Caddy / Cloudflare]
-   ├── /api/ & /admin/  ──► [Gunicorn WSGI: 127.0.0.1:8000] ──► [PostgreSQL Database]
-   ├── /static/         ──► [/var/www/.../staticfiles/]
-   ├── /media/          ──► [/var/www/.../media/]  (Public uploads only)
-   └── /*               ──► [/var/www/.../frontend/dist/] (React SPA: index.html fallback)
+[Nginx Reverse Proxy]
+   ├── /api/ & /admin/       ──► [Gunicorn (127.0.0.1:8000)] ──► [PostgreSQL 18 (127.0.0.1:5432)]
+   ├── /static/              ──► [/var/www/english_world_academy/staticfiles/]
+   ├── /media/               ──► [/var/www/english_world_academy/media/] (Public uploads only)
+   ├── /protected_media/     ──► [DENIED (404) — Django authenticated APIs only]
+   └── /*                    ──► [/var/www/english_world_academy/frontend/dist/] (React SPA)
 ```
-*Note: `protected_media/` is never served directly by the reverse proxy. It is accessed strictly via Django authenticated streaming endpoints.*
 
-### Minimum Server Requirements
-- **OS**: Linux (Ubuntu 22.04/24.04 LTS, Debian 12, Rocky Linux 9) or managed container runtime
-- **CPU / RAM**: 2 vCPUs, 2 GB RAM minimum (4 GB recommended for building frontend assets on-box)
-- **Disk**: 25 GB SSD storage
-- **Python**: 3.12 or 3.13
-- **Node.js**: 20 LTS or 22 LTS
-- **Database**: PostgreSQL 16, 17, or 18
+- **Protected Student Resources:** Stored in `protected_media/` outside public web serving and streamed exclusively through authenticated Django endpoints (`/api/materials/<id>/download/` and `/api/learning/listening/<id>/audio/`).
+- **Templates Included:**
+  - Nginx template: `deploy/nginx/english_world_academy.conf.template`
+  - Gunicorn systemd unit: `deploy/systemd/ewa-gunicorn.service`
+
+### Recommended Droplet Sizing
+- **OS:** Ubuntu 24.04 LTS (x64)
+- **Specs:** 2 vCPUs / 2 GB RAM minimum (4 GB RAM recommended for on-server `vite build`)
+- **Storage:** 25+ GB NVMe SSD
 
 ---
 
-## 2. Environment Variables Reference (`.env`)
-
-Place these variables in `/var/www/english_world_academy/.env` with strict permissions (`chmod 600 .env`):
+## 2. Server Hardening & Firewall (UFW)
 
 ```bash
-# =============================================================================
-# Django Core Settings
-# =============================================================================
+sudo apt update && sudo apt upgrade -y
+sudo ufw allow OpenSSH
+sudo ufw allow 'Nginx Full'
+sudo ufw --force enable
+sudo ufw status verbose
+```
+
+Only ports **22 (SSH)**, **80 (HTTP / ACME challenge)**, and **443 (HTTPS)** should be open publicly. PostgreSQL (`5432`) and Gunicorn (`8000`) remain bound to `127.0.0.1`.
+
+---
+
+## 3. Install System Packages, Node.js 22 & PostgreSQL 18
+
+### Step 1: Base Packages, Python & Nginx
+```bash
+sudo apt install -y python3 python3-venv python3-pip python3-dev \
+  libpq-dev nginx certbot python3-certbot-nginx curl ca-certificates gnupg git
+```
+
+### Step 2: Install PostgreSQL 18 (Official PGDG Repository for Ubuntu 24.04)
+```bash
+sudo install -d /usr/share/postgresql-common/pgdg
+sudo curl -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc --fail \
+  https://www.postgresql.org/media/keys/ACCC4CF8.asc
+echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] \
+  https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | \
+  sudo tee /etc/apt/sources.list.d/pgdg.list
+
+sudo apt update
+sudo apt install -y postgresql-18 postgresql-client-18
+sudo systemctl enable --now postgresql
+```
+
+Confirm PostgreSQL 18 listens only on localhost (`listen_addresses = 'localhost'` in `/etc/postgresql/18/main/postgresql.conf`) and uses `scram-sha-256` authentication in `/etc/postgresql/18/main/pg_hba.conf`.
+
+### Step 3: Provision Database & Least-Privilege Role
+```bash
+sudo -u postgres psql -c "CREATE DATABASE english_world_academy;"
+sudo -u postgres psql -c "CREATE USER ewa_prod_user WITH PASSWORD 'REPLACE_WITH_STRONG_PASSWORD';"
+sudo -u postgres psql -c "ALTER ROLE ewa_prod_user SET client_encoding TO 'utf8';"
+sudo -u postgres psql -c "ALTER ROLE ewa_prod_user SET default_transaction_isolation TO 'read committed';"
+sudo -u postgres psql -c "ALTER ROLE ewa_prod_user SET timezone TO 'Asia/Kolkata';"
+sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE english_world_academy TO ewa_prod_user;"
+sudo -u postgres psql -d english_world_academy -c "GRANT ALL ON SCHEMA public TO ewa_prod_user;"
+```
+
+### Step 4: Install Node.js 22 LTS (for Frontend Build)
+```bash
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+```
+
+---
+
+## 4. Environment Configuration (`.env`)
+
+Clone or deploy the repository into `/var/www/english_world_academy`, then create `/var/www/english_world_academy/.env` (`chmod 600 .env`) based on `.env.example`:
+
+```bash
 DJANGO_DEBUG=False
-DJANGO_SECRET_KEY=generate-a-strong-random-key-with-high-entropy-64-characters-long
-DJANGO_ALLOWED_HOSTS=englishworldacademy.com,www.englishworldacademy.com,api.englishworldacademy.com
-DJANGO_CSRF_TRUSTED_ORIGINS=https://englishworldacademy.com,https://www.englishworldacademy.com
+DJANGO_SECRET_KEY=REPLACE_WITH_64_CHAR_RANDOM_SECRET
+DJANGO_ALLOWED_HOSTS=YOUR_DOMAIN,www.YOUR_DOMAIN
+DJANGO_CSRF_TRUSTED_ORIGINS=https://YOUR_DOMAIN,https://www.YOUR_DOMAIN
 
-# =============================================================================
-# PostgreSQL Database Settings
-# =============================================================================
-# Option A: Database connection URL (standard on cloud providers)
-# DATABASE_URL=postgresql://ewa_user:secret_password@db-host:5432/ewa_prod?sslmode=require
-
-# Option B: Individual connection parameters
 DB_NAME=english_world_academy
 DB_USER=ewa_prod_user
-DB_PASSWORD=YourStrongDatabasePassword123!
+DB_PASSWORD=REPLACE_WITH_STRONG_PASSWORD
 DB_HOST=127.0.0.1
 DB_PORT=5432
-DB_SSLMODE=prefer
 DB_CONN_MAX_AGE=60
 
-# =============================================================================
-# Security & HTTPS Hardening (Enabled by default when DJANGO_DEBUG=False)
-# =============================================================================
+# Security & Reverse Proxy
 DJANGO_SECURE_SSL_REDIRECT=True
 DJANGO_SESSION_COOKIE_SECURE=True
 DJANGO_CSRF_COOKIE_SECURE=True
@@ -68,224 +113,132 @@ DJANGO_CSRF_COOKIE_SAMESITE=Lax
 DJANGO_SECURE_HSTS_SECONDS=31536000
 DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=False
 DJANGO_SECURE_HSTS_PRELOAD=False
-
-# Reverse proxy SSL header (set to True when behind Nginx, Caddy, or Cloudflare terminating SSL)
-DJANGO_SECURE_PROXY_SSL_HEADER=True
 DJANGO_USE_X_FORWARDED_HOST=True
+DJANGO_USE_X_FORWARDED_PORT=True
+DJANGO_SECURE_PROXY_SSL_HEADER=True
 
-# =============================================================================
-# Rate Limiting (DRF Throttles)
-# =============================================================================
-DRF_THROTTLE_ANON=120/hour
-DRF_THROTTLE_USER=600/hour
-DRF_THROTTLE_STUDENT_LOGIN=20/hour
-DRF_THROTTLE_ADMIN_LOGIN=20/hour
-DRF_THROTTLE_CONTACT=10/hour
-DRF_THROTTLE_REVIEW=10/hour
+# Transactional Email (SMTP)
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.YOUR_PROVIDER.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=REPLACE_WITH_SMTP_USER
+EMAIL_HOST_PASSWORD=REPLACE_WITH_SMTP_PASSWORD
+DEFAULT_FROM_EMAIL=noreply@YOUR_DOMAIN
+ACADEMY_ADMIN_EMAIL=admin@YOUR_DOMAIN
+FRONTEND_BASE_URL=https://YOUR_DOMAIN
+```
 
-# =============================================================================
-# Optional Monitoring
-# =============================================================================
-# SENTRY_DSN=https://your-key@o0.ingest.sentry.io/0
-# SENTRY_ENVIRONMENT=production
+Generate `DJANGO_SECRET_KEY` on the server:
+```bash
+python3 -c "import secrets; print(secrets.token_urlsafe(64))"
 ```
 
 ---
 
-## 3. Server Setup & Backend Installation
+## 5. Backend Setup, Migrations & Static Files
 
-### Step 1: Install System Packages
 ```bash
-sudo apt update && sudo apt install -y python3 python3-venv python3-pip python3-dev \
-  postgresql postgresql-contrib libpq-dev nginx curl git
-```
-
-### Step 2: Provision PostgreSQL Database
-```bash
-sudo -u postgres psql -c "CREATE DATABASE english_world_academy;"
-sudo -u postgres psql -c "CREATE USER ewa_prod_user WITH PASSWORD 'YourStrongDatabasePassword123!';"
-sudo -u postgres psql -c "ALTER ROLE ewa_prod_user SET client_encoding TO 'utf8';"
-sudo -u postgres psql -c "ALTER ROLE ewa_prod_user SET default_transaction_isolation TO 'read committed';"
-sudo -u postgres psql -c "ALTER ROLE ewa_prod_user SET timezone TO 'Asia/Kolkata';"
-sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE english_world_academy TO ewa_prod_user;"
-sudo -u postgres psql -d english_world_academy -c "GRANT ALL ON SCHEMA public TO ewa_prod_user;"
-```
-
-### Step 3: Setup Application Directory and Python Virtual Environment
-```bash
-# Clone or copy application code to /var/www/english_world_academy
 cd /var/www/english_world_academy
-
-# Create isolated Python virtual environment
 python3 -m venv venv
 source venv/bin/activate
-
-# Upgrade pip and install production dependencies
 pip install --upgrade pip
 pip install -r requirements.txt
-```
 
-### Step 4: Run Database Migrations
-```bash
-# Verify migrations status
+python manage.py check --deploy
 python manage.py showmigrations
-
-# Apply all migrations safely
 python manage.py migrate
-```
-
-### Step 5: Collect Static Files
-```bash
-# Gathers admin and app static assets into STATIC_ROOT (/var/www/.../staticfiles)
 python manage.py collectstatic --noinput
+
+mkdir -p media protected_media
+sudo chown -R www-data:www-data /var/www/english_world_academy/media /var/www/english_world_academy/protected_media
+sudo chmod 750 /var/www/english_world_academy/media /var/www/english_world_academy/protected_media
 ```
 
-### Step 6: Create Protected Media Directories
+Create the initial superuser if not already present:
 ```bash
-mkdir -p media protected_media
-chmod 750 media protected_media
+python manage.py createsuperuser
 ```
 
 ---
 
-## 4. Frontend Production Build
+## 6. Frontend Production Build
 
 ```bash
 cd /var/www/english_world_academy/frontend
-
-# Install dependencies
 npm ci
-
-# Build production bundle
 npm run build
 ```
-This outputs optimized, tree-shaken static assets into `/var/www/english_world_academy/frontend/dist/`.
+
+Optimized assets are written to `/var/www/english_world_academy/frontend/dist/` and served directly by Nginx.
 
 ---
 
-## 5. Process Management (Gunicorn + Systemd)
+## 7. Gunicorn Systemd Service
 
-Create systemd service file `/etc/systemd/system/ewa-gunicorn.service`:
-
-```ini
-[Unit]
-Description=English World Academy Gunicorn Daemon
-After=network.target postgresql.service
-
-[Service]
-User=www-data
-Group=www-data
-WorkingDirectory=/var/www/english_world_academy
-EnvironmentFile=/var/www/english_world_academy/.env
-ExecStart=/var/www/english_world_academy/venv/bin/gunicorn \
-          --workers 4 \
-          --threads 2 \
-          --worker-class gthread \
-          --bind 127.0.0.1:8000 \
-          --access-logfile /var/log/gunicorn/ewa_access.log \
-          --error-logfile /var/log/gunicorn/ewa_error.log \
-          --capture-output \
-          academy.wsgi:application
-
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Enable and start the service:
 ```bash
 sudo mkdir -p /var/log/gunicorn
-sudo chown -R www-data:www-data /var/log/gunicorn /var/www/english_world_academy/media /var/www/english_world_academy/protected_media
+sudo chown -R www-data:www-data /var/log/gunicorn
+sudo cp /var/www/english_world_academy/deploy/systemd/ewa-gunicorn.service /etc/systemd/system/ewa-gunicorn.service
 sudo systemctl daemon-reload
-sudo systemctl enable ewa-gunicorn
-sudo systemctl start ewa-gunicorn
+sudo systemctl enable --now ewa-gunicorn
 sudo systemctl status ewa-gunicorn
 ```
 
 ---
 
-## 6. Reverse Proxy Configuration (Nginx)
+## 8. Nginx & Let's Encrypt HTTPS
 
-Create `/etc/nginx/sites-available/english_world_academy.conf`:
-
-```nginx
-server {
-    listen 80;
-    server_name englishworldacademy.com www.englishworldacademy.com;
-    return 301 https://$host$request_uri;
-}
-
-server {
-    listen 443 ssl http2;
-    server_name englishworldacademy.com www.englishworldacademy.com;
-
-    # SSL Certificates (managed via Certbot or custom provider)
-    ssl_certificate /etc/letsencrypt/live/englishworldacademy.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/englishworldacademy.com/privkey.pem;
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers HIGH:!aNULL:!MD5;
-
-    client_max_body_size 30M;
-
-    # Gzip Compression
-    gzip on;
-    gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;
-
-    # 1. Django Static Files
-    location /static/ {
-        alias /var/www/english_world_academy/staticfiles/;
-        expires 30d;
-        add_header Cache-Control "public, max-age=2592000, immutable";
-    }
-
-    # 2. Public Media Files (Banners, Photos, Course Thumbnails)
-    location /media/ {
-        alias /var/www/english_world_academy/media/;
-        expires 7d;
-        add_header Cache-Control "public, max-age=604800";
-    }
-
-    # IMPORTANT: Never expose /protected_media/ in Nginx config!
-    # Protected media is served strictly via authenticated Django endpoints.
-
-    # 3. Backend REST APIs and Admin
-    location ~ ^/(api|admin)/ {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;
-        proxy_redirect off;
-    }
-
-    # 4. React Single Page Application (Frontend)
-    location / {
-        root /var/www/english_world_academy/frontend/dist;
-        index index.html;
-        try_files $uri $uri/ /index.html;
-    }
-}
-```
-
-Enable site and restart Nginx:
-```bash
-sudo ln -s /etc/nginx/sites-available/english_world_academy.conf /etc/nginx/sites-enabled/
-sudo nginx -t
-sudo systemctl reload nginx
-```
+1. Create `/var/www/certbot` and copy the Nginx template, replacing `YOUR_DOMAIN`:
+   ```bash
+   sudo mkdir -p /var/www/certbot
+   sudo sed 's/YOUR_DOMAIN/example.com/g' \
+     /var/www/english_world_academy/deploy/nginx/english_world_academy.conf.template | \
+     sudo tee /etc/nginx/sites-available/english_world_academy.conf > /dev/null
+   sudo ln -sf /etc/nginx/sites-available/english_world_academy.conf /etc/nginx/sites-enabled/
+   sudo rm -f /etc/nginx/sites-enabled/default
+   ```
+2. Issue the initial Let's Encrypt certificate (temporarily stop Nginx or use `--nginx` once DNS A records point to the Droplet IP):
+   ```bash
+   sudo certbot certonly --webroot -w /var/www/certbot -d example.com -d www.example.com
+   sudo nginx -t
+   sudo systemctl reload nginx
+   ```
+3. Confirm automatic renewal timer is active:
+   ```bash
+   sudo systemctl status certbot.timer
+   sudo certbot renew --dry-run
+   ```
 
 ---
 
-## 7. Pre-Deployment Verification Checklist
+## 9. Backup & Recovery Summary
 
-Before opening public access:
-1. [ ] `python manage.py check --deploy` reports 0 critical errors.
-2. [ ] `python manage.py showmigrations` shows all migrations applied.
-3. [ ] `DJANGO_SECRET_KEY` is a 64+ char random string with no default/placeholder values.
-4. [ ] `DJANGO_DEBUG` is set to `False`.
-5. [ ] Initial superuser account created: `python manage.py createsuperuser`.
-6. [ ] Rate limiting tested and working (5 failed logins -> 1 hr lockout).
-7. [ ] Protected media access cannot be bypassed without student enrollment or admin session.
-8. [ ] Initial database backup executed and verified per `BACKUP_AND_RECOVERY.md`.
+Full backup and disaster recovery procedures are documented in [BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md).
+
+- **Quick Database Backup (`pg_dump`):**
+  ```bash
+  PGPASSWORD="${DB_PASSWORD}" pg_dump -h 127.0.0.1 -p 5432 -U ewa_prod_user \
+    -d english_world_academy -F c -f "/var/backups/english_world_academy/ewa_db_$(date +%Y%m%d_%H%M%S).dump"
+  ```
+- **Quick Database Restore (`pg_restore`):**
+  ```bash
+  sudo systemctl stop ewa-gunicorn
+  PGPASSWORD="${DB_PASSWORD}" pg_restore -h 127.0.0.1 -p 5432 -U ewa_prod_user \
+    -d english_world_academy --clean --if-exists --no-owner --no-privileges \
+    "/var/backups/english_world_academy/ewa_db_<TIMESTAMP>.dump"
+  sudo systemctl start ewa-gunicorn
+  ```
+- Always archive `media/` and `protected_media/` alongside database dumps, and always take a `pg_dump` snapshot before running `python manage.py migrate`.
+
+---
+
+## 10. Post-Deploy Verification Checklist
+
+1. `curl -fsS https://YOUR_DOMAIN/api/health/` returns `{"status":"ok"}` (HTTP `200`).
+2. `https://YOUR_DOMAIN/protected_media/` returns HTTP `404` (blocked by Nginx).
+3. `python manage.py check --deploy` reports `0` critical issues.
+4. `https://YOUR_DOMAIN/` loads the React SPA over HTTPS with valid Let's Encrypt certificate.
+5. Admin Portal (`/admin-portal/login`) and Student Portal (`/login`) authenticate with secure cookies (`HttpOnly`, `Secure`, `SameSite=Lax`).
+6. Protected course materials download only for authorized/enrolled users.
+7. Daily `pg_dump` cron job and `certbot.timer` are active.

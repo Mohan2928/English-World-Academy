@@ -1,0 +1,81 @@
+# Nginx server block template for English World Academy on DigitalOcean Ubuntu 24.04 LTS.
+# Replace YOUR_DOMAIN with your real domain (e.g. englishworldacademy.com) before enabling.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name YOUR_DOMAIN www.YOUR_DOMAIN;
+
+    # Allow Let's Encrypt ACME HTTP-01 challenge before redirecting to HTTPS
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        allow all;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name YOUR_DOMAIN www.YOUR_DOMAIN;
+
+    # Let's Encrypt certificates (managed by Certbot)
+    ssl_certificate /etc/letsencrypt/live/YOUR_DOMAIN/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/YOUR_DOMAIN/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers on;
+
+    client_max_body_size 30M;
+
+    # Security headers
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "same-origin" always;
+
+    # Gzip compression
+    gzip on;
+    gzip_vary on;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;
+
+    # 1. Django collected static files
+    location /static/ {
+        alias /var/www/english_world_academy/staticfiles/;
+        expires 30d;
+        add_header Cache-Control "public, max-age=2592000, immutable";
+    }
+
+    # 2. Public media uploads only (banners, gallery, public course thumbnails)
+    location /media/ {
+        alias /var/www/english_world_academy/media/;
+        expires 7d;
+        add_header Cache-Control "public, max-age=604800";
+    }
+
+    # 3. Block direct public access to protected student resources
+    # Course materials and listening audio are served only via authenticated Django APIs.
+    location ^~ /protected_media/ {
+        deny all;
+        return 404;
+    }
+
+    # 4. Django REST APIs, health check (/api/health/), and Django Admin
+    location ~ ^/(api|admin)/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+        proxy_read_timeout 60s;
+    }
+
+    # 5. React Vite production SPA
+    location / {
+        root /var/www/english_world_academy/frontend/dist;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+}
