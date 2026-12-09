@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.db import IntegrityError, connection
 from django.http import JsonResponse
@@ -10,6 +11,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 
+from .assistant_kb import answer_visitor_question
 from .audit import log_action
 from .models import AuditLog, Course, CourseEnrollment, CourseMaterial, Gallery, LoginAttemptTracker, Review, StudentAccountSecurity, StudentProfile
 from .notifications import (
@@ -77,6 +79,61 @@ class HealthCheckAPIView(APIView):
                 {"status": "unhealthy"},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class AcademyAssistantChatAPIView(APIView):
+    """
+    Optional, rate-limited, CSRF-protected public visitor assistant endpoint (Phase A).
+    Disabled by default unless AI_ASSISTANT_ENABLED=True.
+    Never accesses student/admin records, never exposes fees, and never logs user messages.
+    """
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "assistant"
+
+    MAX_MESSAGE_LENGTH = 500
+
+    def post(self, request):
+        if not getattr(settings, "AI_ASSISTANT_ENABLED", False):
+            return Response(
+                {
+                    "enabled": False,
+                    "detail": "The Academy Assistant is currently unavailable. Please visit /contact for assistance.",
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        raw = request.data.get("message")
+        if not isinstance(raw, str):
+            return Response(
+                {"detail": "Please provide a valid text message."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Strip ASCII control characters (except space) and normalize whitespace
+        cleaned = "".join(ch for ch in raw if ord(ch) >= 32 and ord(ch) != 127).strip()
+        if not cleaned:
+            return Response(
+                {"detail": "Message cannot be empty."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(cleaned) > self.MAX_MESSAGE_LENGTH:
+            return Response(
+                {"detail": f"Message must not exceed {self.MAX_MESSAGE_LENGTH} characters."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        result = answer_visitor_question(cleaned)
+        return Response(
+            {
+                "enabled": True,
+                "reply": result["reply"],
+                "source": result["source"],
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class AuthSessionStatusAPIView(APIView):

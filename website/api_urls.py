@@ -7,6 +7,7 @@ from . import api_reports_views
 
 urlpatterns = [
     path("health/", api_views.HealthCheckAPIView.as_view(), name="api_health"),
+    path("assistant/chat/", api_views.AcademyAssistantChatAPIView.as_view(), name="api_assistant_chat"),
     path("csrf/", api_views.csrf_cookie, name="api_csrf"),
     path("auth/status/", api_views.AuthSessionStatusAPIView.as_view(), name="api_auth_status"),
     path("courses/", api_views.CourseListAPIView.as_view(), name="api_courses"),

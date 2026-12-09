@@ -209,8 +209,12 @@ REST_FRAMEWORK = {
         "admin_login": os.getenv("DRF_THROTTLE_ADMIN_LOGIN", "20/hour"),
         "student_register": os.getenv("DRF_THROTTLE_STUDENT_REGISTER", "5/hour"),
         "admin_password_reset": os.getenv("DRF_THROTTLE_ADMIN_RESET", "5/hour"),
+        "assistant": os.getenv("DRF_THROTTLE_ASSISTANT", "20/hour"),
     },
 }
+
+# Optional AI Academy Assistant (disabled by default)
+AI_ASSISTANT_ENABLED = env_bool("AI_ASSISTANT_ENABLED", False)
 
 # Password reset & Email configuration (Module 4)
 PASSWORD_RESET_TIMEOUT = int(os.getenv("DJANGO_PASSWORD_RESET_TIMEOUT", "1800"))
