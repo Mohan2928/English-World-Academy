@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact English World Academy | Course and Admission Enquiries{% endblock %}
+{% block meta_description %}Contact English World Academy in Dharwad for course information, admissions, and English training enquiries. Send us a message or call our team.{% endblock %}
+
+{% block content %}
+<section class="about-hero">
+<div class="container">
+<div class="about-content text-center mx-auto">
+<span class="about-tag">Get In Touch</span>
+<h1>Contact <span>English World Academy</span></h1>
+<p>We'd love to hear from you. Contact us for admissions, courses and enquiries.</p>
+</div></div></section>
+
+<section class="contact-page">
+<div class="container">
+<div class="row g-4 mb-5">
+<div class="col-md-4"><div class="contact-card"><div class="contact-icon"><i class="bi bi-geo-alt-fill"></i></div><h4>Address</h4><p>#66 Srinivas Nilaya,<br>Lingyat Bhavan,<br>Near Kadamba PG,<br>2nd Cross, Jay Nagar,<br>Dharwad - 580001</p></div></div>
+<div class="col-md-4"><div class="contact-card"><div class="contact-icon"><i class="bi bi-telephone-fill"></i></div><h4>Phone</h4><p><a href="tel:+919606612772">+91 96066 12772</a></p></div></div>
+<div class="col-md-4"><div class="contact-card"><div class="contact-icon"><i class="bi bi-envelope-fill"></i></div><h4>Email</h4><p><a href="mailto:info@englishworldacademy.com">info@englishworldacademy.com</a></p></div></div>
+</div>
+
+<div class="row g-5 align-items-center">
+<div class="col-lg-5">
+<div class="contact-image">
+<img src="{% static 'images/contact.jpg' %}" alt="English World Academy contact enquiries">
+<div class="contact-badge">Admissions Open</div>
+</div>
+</div>
+
+<div class="col-lg-7">
+<div class="contact-form-wrapper">
+<h2>Send Us a Message</h2>
+<p>Fill out the form below.</p>
+{% if messages %}
+{% for message in messages %}
+{% if "contact" in message.tags %}
+<div class="alert alert-success" role="status">{{ message }}</div>
+{% endif %}
+{% endfor %}
+{% endif %}
+<form method="POST" class="contact-form">
+{% csrf_token %}
+{% for error in form.non_field_errors %}
+<div class="alert alert-danger" role="alert">{{ error }}</div>
+{% endfor %}
+<div class="row">
+<div class="col-md-6 mb-3">
+<label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+{{ form.full_name }}
+{% for error in form.full_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+</div>
+<div class="col-md-6 mb-3">
+<label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+{{ form.email }}
+{% for error in form.email.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+</div>
+</div>
+<div class="mb-3">
+<label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+{{ form.phone }}
+{% for error in form.phone.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+</div>
+<div class="mb-4">
+<label for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+{{ form.message }}
+{% for error in form.message.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+</div>
+<button type="submit" class="contact-submit"><i class="bi bi-send-fill me-2"></i>Send Message</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="map-section">
+<div class="container">
+<div class="map-wrapper">
+<iframe src="https://www.google.com/maps?q=Dharwad,Karnataka&output=embed" loading="lazy" allowfullscreen></iframe>
+</div>
+</div>
+</section>
+{% endblock %}

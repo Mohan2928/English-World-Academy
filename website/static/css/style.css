@@ -1,0 +1,674 @@
+
+/* ==========================================
+   ENGLISH WORLD ACADEMY - MODERN BLUE THEME
+   ========================================== */
+
+:root {
+    --ewa-primary: #1769d2;
+    --ewa-primary-dark: #104c9c;
+    --ewa-navy: #12345a;
+    --ewa-light: #eff6ff;
+    --ewa-text: #334155;
+    --ewa-muted: #64748b;
+    --ewa-border: #e2e8f0;
+    --ewa-radius: 16px;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    font-family: "Poppins", sans-serif;
+    color: var(--ewa-text);
+    background-color: #ffffff;
+    line-height: 1.7;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--ewa-navy);
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+a {
+    transition: color 0.2s ease;
+}
+
+.text-primary {
+    color: var(--ewa-primary) !important;
+}
+
+.bg-primary {
+    background-color: var(--ewa-primary) !important;
+}
+
+.btn-primary {
+    background-color: var(--ewa-primary);
+    border-color: var(--ewa-primary);
+    border-radius: 10px;
+    padding: 11px 22px;
+    font-weight: 600;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    background-color: var(--ewa-primary-dark);
+    border-color: var(--ewa-primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(23, 105, 210, 0.18);
+}
+
+.btn-outline-primary {
+    color: var(--ewa-primary);
+    border-color: var(--ewa-primary);
+    border-radius: 10px;
+    padding: 10px 21px;
+    font-weight: 600;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--ewa-primary);
+    border-color: var(--ewa-primary);
+}
+
+.navbar {
+    border-bottom: 1px solid var(--ewa-border);
+}
+
+.navbar .nav-link {
+    color: var(--ewa-navy);
+    padding: 10px 13px;
+    border-radius: 8px;
+    transition: color 0.2s ease,
+                background-color 0.2s ease;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link:focus-visible {
+    color: var(--ewa-primary);
+    background-color: var(--ewa-light);
+}
+
+.navbar .navbar-brand img {
+    object-fit: cover;
+}
+
+.card {
+    border: 1px solid var(--ewa-border);
+    border-radius: var(--ewa-radius);
+    box-shadow: 0 5px 22px rgba(18, 52, 90, 0.05);
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 32px rgba(18, 52, 90, 0.10);
+}
+
+.card img {
+    max-width: 100%;
+}
+
+.form-control,
+.form-select {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 11px 13px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--ewa-primary);
+    box-shadow: 0 0 0 0.2rem rgba(23, 105, 210, 0.12);
+}
+
+section {
+    scroll-margin-top: 100px;
+}
+
+footer {
+    background-color: var(--ewa-navy);
+    color: #e2e8f0;
+}
+
+footer a {
+    color: #dbeafe;
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+img {
+    max-width: 100%;
+}
+
+.review-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: 50%;
+    background-color: var(--ewa-light);
+    color: var(--ewa-primary-dark);
+    font-weight: 700;
+}
+
+@media (max-width: 767.98px) {
+    .navbar .navbar-brand img {
+        width: 48px;
+        height: 48px;
+    }
+
+    .navbar .navbar-brand h4 {
+        font-size: 1rem;
+    }
+
+    .navbar .navbar-brand small {
+        font-size: 0.7rem;
+    }
+
+    h1 {
+        font-size: clamp(1.9rem, 8vw, 2.7rem);
+    }
+
+    .card:hover {
+        transform: none;
+    }
+
+    section {
+        scroll-margin-top: 80px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+/* ===== ENGLISH WORLD ACADEMY: THEME FIX ===== */
+
+:root {
+    --bs-primary: #1769d2;
+    --bs-primary-rgb: 23, 105, 210;
+    --ewa-primary: #1769d2;
+    --ewa-navy: #12345a;
+    --ewa-light: #eff6ff;
+}
+
+/* Main page */
+body {
+    font-family: "Poppins", sans-serif;
+    color: #334155;
+    background: #f8fafc;
+}
+
+/* Navbar */
+nav.navbar {
+    background: #ffffff !important;
+    border-bottom: 3px solid #1769d2;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+nav.navbar .navbar-brand h4 {
+    color: #12345a !important;
+}
+
+nav.navbar .nav-link {
+    color: #12345a !important;
+    font-weight: 600;
+}
+
+nav.navbar .nav-link:hover,
+nav.navbar .nav-link:focus-visible {
+    color: #1769d2 !important;
+    background: #eff6ff;
+}
+
+/* Primary buttons */
+.btn-primary {
+    background-color: #1769d2 !important;
+    border-color: #1769d2 !important;
+}
+
+.btn-primary:hover {
+    background-color: #104c9c !important;
+    border-color: #104c9c !important;
+}
+
+/* Content cards */
+.card {
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 6px 22px rgba(18, 52, 90, 0.07);
+}
+
+.card:hover {
+    box-shadow: 0 12px 28px rgba(18, 52, 90, 0.12);
+}
+
+/* Forms */
+.form-control,
+.form-select {
+    border-radius: 10px;
+    border-color: #cbd5e1;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #1769d2;
+    box-shadow: 0 0 0 0.2rem rgba(23, 105, 210, 0.15);
+}
+
+/* Footer */
+footer.footer {
+    background: #12345a !important;
+    color: #e2e8f0;
+}
+
+footer.footer .footer-title {
+    color: #ffffff !important;
+}
+
+footer.footer a {
+    transition: color 0.2s ease;
+}
+
+footer.footer a:hover {
+    color: #93c5fd !important;
+}
+
+/* Images must stay inside their containers */
+img {
+    max-width: 100%;
+}
+
+@media (max-width: 767.98px) {
+    nav.navbar .navbar-brand img {
+        width: 48px;
+        height: 48px;
+    }
+
+    nav.navbar .navbar-brand h4 {
+        font-size: 1rem;
+    }
+
+    nav.navbar .navbar-brand small {
+        font-size: 0.7rem;
+    }
+}
+
+/* ===== Replace Gold with Blue ===== */
+
+/* Headings and highlighted text */
+.text-warning,
+.text-primary {
+    color: #1769d2 !important;
+}
+
+/* Primary buttons */
+.btn-primary {
+    background-color: #1769d2 !important;
+    border-color: #1769d2 !important;
+}
+
+.btn-primary:hover {
+    background-color: #104c9c !important;
+    border-color: #104c9c !important;
+}
+
+/* Gold buttons */
+.btn-warning {
+    background-color: #1769d2 !important;
+    border-color: #1769d2 !important;
+    color: #ffffff !important;
+}
+
+.btn-warning:hover {
+    background-color: #104c9c !important;
+    border-color: #104c9c !important;
+    color: #ffffff !important;
+}
+
+/* Gold backgrounds */
+.bg-warning {
+    background-color: #1769d2 !important;
+}
+
+/* Gold icons */
+.text-warning i,
+i.text-warning {
+    color: #1769d2 !important;
+}
+
+/* Feature card icons */
+.stats-card > i {
+    background-color: #12345a !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 7px #eff6ff !important;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+    color: #12345a;
+}
+
+/* Keep the WhatsApp buttons green */
+.btn-success {
+    background-color: #198754;
+    border-color: #198754;
+}
+
+
+/* =========================================================
+   EWA COMPACT REDESIGN — single source of truth
+   Bootstrap 5 remains the layout system; these rules only
+   tune academy-specific sizing and responsive presentation.
+   ========================================================= */
+:root {
+    --ewa-primary: #1769d2;
+    --ewa-navy: #12345a;
+    --ewa-light: #eff6ff;
+    --ewa-radius: 12px;
+}
+
+html { scroll-padding-top: 76px; }
+body { font-size: 15px; line-height: 1.65; }
+.container { --bs-gutter-x: 1.5rem; }
+
+/* Shorter, less crowded navigation */
+nav.navbar {
+    min-height: 72px;
+    padding: .35rem 0 !important;
+    border-bottom: 2px solid var(--ewa-primary);
+}
+nav.navbar .container { max-width: 1180px; }
+nav.navbar .navbar-brand { gap: .1rem; margin-right: 1rem; }
+nav.navbar .navbar-brand img {
+    width: 46px !important; height: 46px !important;
+    margin-right: .65rem !important; object-fit: cover;
+}
+nav.navbar .navbar-brand h4 { font-size: 1.05rem; line-height: 1.2; }
+nav.navbar .navbar-brand small { font-size: .72rem; }
+nav.navbar .nav-link { padding: .45rem .65rem; font-size: .9rem; }
+nav.navbar .btn { padding: .45rem .9rem !important; font-size: .9rem; }
+
+/* Smaller hero carousel while keeping existing images and content */
+.hero-carousel { max-height: 520px; overflow: hidden; }
+.hero-carousel .carousel-item { height: min(520px, 66vw); min-height: 350px; }
+.hero-carousel .hero-carousel-img {
+    width: 100%; height: 100%; min-height: 350px;
+    object-fit: cover; object-position: center;
+}
+.hero-carousel .carousel-item::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(8,27,53,.78), rgba(8,27,53,.22));
+    pointer-events: none;
+}
+.hero-carousel .hero-carousel-caption {
+    z-index: 1; left: 8%; right: 8%; bottom: 50%;
+    transform: translateY(50%); text-align: left;
+    max-width: 720px; padding: 1rem 0;
+}
+.hero-title { font-size: clamp(2rem, 4vw, 3.35rem); line-height: 1.12; margin: .6rem 0; }
+.hero-description { max-width: 620px; font-size: clamp(.9rem, 1.3vw, 1.05rem); margin-bottom: 1rem; }
+.hero-badge, .section-badge { font-size: .8rem; }
+.hero-buttons .btn { padding: .6rem 1rem; font-size: .92rem; }
+
+/* Compact and consistent sections */
+section { scroll-margin-top: 78px; }
+.story-section, .courses-section, .gallery-section, .contact-section,
+.features-section, .stats-section { padding-top: 3rem !important; padding-bottom: 3rem !important; }
+.section-title { font-size: clamp(1.55rem, 2.5vw, 2.15rem); margin-bottom: .8rem; }
+.story-section .row { --bs-gutter-y: 1rem; }
+.story-image img { max-height: 390px; width: 100%; object-fit: cover; }
+.story-stat-card, .stats-card { padding: 1rem !important; border-radius: 12px; }
+.story-stat-card h3, .stats-card h3 { font-size: 1.7rem; margin-bottom: .2rem; }
+.story-stat-card p, .stats-card p { margin-bottom: 0; font-size: .86rem; }
+.card { border-radius: 12px; box-shadow: 0 4px 16px rgba(18,52,90,.06); }
+.card-body { padding: 1.1rem; }
+.card-title { font-size: 1.08rem; }
+.card-text { font-size: .92rem; }
+.btn { --bs-btn-border-radius: .55rem; }
+.btn-lg { --bs-btn-padding-y: .6rem; --bs-btn-padding-x: 1rem; --bs-btn-font-size: .95rem; }
+
+/* Footer is shorter and aligned with the Bootstrap grid */
+footer.footer .container { max-width: 1180px; }
+footer.footer .container.py-5 { padding-top: 2.25rem !important; padding-bottom: 1.25rem !important; }
+footer.footer .footer-title { font-size: 1.1rem; margin-bottom: .8rem; }
+footer.footer p, footer.footer li, footer.footer a { font-size: .9rem; }
+footer.footer .mt-4 { margin-top: 1rem !important; }
+footer.footer hr { margin-top: 1.25rem !important; margin-bottom: 1rem !important; }
+
+/* Floating actions: compact, separated and always above page content */
+a.floating-whatsapp {
+    position: fixed !important; right: 18px !important; bottom: 18px !important;
+    width: 48px !important; height: 48px !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    border-radius: 50% !important; background: #25d366 !important; color: #fff !important;
+    font-size: 24px !important; text-decoration: none !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,.2) !important;
+    z-index: 1050 !important; opacity: 1 !important; visibility: visible !important;
+}
+a.floating-whatsapp:hover { background: #1eae55 !important; color: #fff !important; transform: translateY(-2px); }
+button#backToTop.floating-back-to-top {
+    position: fixed !important; right: 24px !important; bottom: 76px !important;
+    width: 38px !important; height: 38px !important; padding: 0 !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    border: 0 !important; border-radius: 50% !important; background: #1769d2 !important;
+    color: #fff !important; font-size: 18px !important; cursor: pointer !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,.16) !important; z-index: 1049 !important;
+    transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+}
+button#backToTop.floating-back-to-top:not(.is-visible) { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+button#backToTop.floating-back-to-top.is-visible { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+
+@media (max-width: 767.98px) {
+    nav.navbar { min-height: 62px; }
+    nav.navbar .navbar-brand img { width: 40px !important; height: 40px !important; }
+    nav.navbar .navbar-brand h4 { font-size: .92rem; }
+    nav.navbar .navbar-brand small { font-size: .66rem; }
+    .hero-carousel, .hero-carousel .carousel-item { max-height: none; height: 430px; min-height: 430px; }
+    .hero-carousel .hero-carousel-img { height: 430px; min-height: 430px; }
+    .hero-carousel .hero-carousel-caption { left: 7%; right: 7%; bottom: 50%; }
+    .hero-title { font-size: clamp(1.8rem, 7vw, 2.5rem); }
+    .hero-description { font-size: .9rem; }
+    .hero-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .story-section, .courses-section, .gallery-section, .contact-section,
+    .features-section, .stats-section { padding-top: 2.1rem !important; padding-bottom: 2.1rem !important; }
+    .story-image img { max-height: 300px; }
+    footer.footer .container.py-5 { padding-top: 1.8rem !important; }
+    a.floating-whatsapp { right: 14px !important; bottom: 14px !important; width: 46px !important; height: 46px !important; font-size: 22px !important; }
+    button#backToTop.floating-back-to-top { right: 19px !important; bottom: 68px !important; width: 36px !important; height: 36px !important; font-size: 16px !important; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+
+/* =========================================================
+   HEADER ALIGNMENT & NAVIGATION SPACING UPDATE
+   Keeps the academy logo vertically centered and gives each
+   navigation item comfortable, consistent separation.
+   ========================================================= */
+nav.custom-navbar {
+    min-height: 82px;
+    padding: 10px 0 !important;
+    background: #ffffff !important;
+    box-shadow: 0 3px 18px rgba(18, 52, 90, 0.08);
+    border-bottom: 2px solid var(--ewa-primary, #1769d2);
+}
+
+nav.custom-navbar > .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+nav.custom-navbar .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    min-width: 260px;
+}
+
+nav.custom-navbar .navbar-brand img {
+    display: block;
+    width: 58px !important;
+    height: 58px !important;
+    flex: 0 0 58px;
+    object-fit: contain;
+    object-position: center;
+    margin: 0 !important;
+}
+
+nav.custom-navbar .brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.25;
+}
+
+nav.custom-navbar .brand-title {
+    display: block;
+    color: #12345a;
+    font-size: 1.12rem;
+    font-weight: 750;
+    white-space: nowrap;
+    letter-spacing: .1px;
+}
+
+nav.custom-navbar .brand-text small {
+    display: block;
+    margin-top: 3px;
+    color: #64748b;
+    font-size: .76rem;
+    line-height: 1.3;
+}
+
+nav.custom-navbar .navbar-collapse {
+    align-items: center;
+}
+
+nav.custom-navbar .navbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-left: auto;
+}
+
+nav.custom-navbar .navbar-nav .nav-item {
+    margin: 0;
+}
+
+nav.custom-navbar .navbar-nav .nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 9px 15px !important;
+    border-radius: 8px;
+    color: #12345a !important;
+    font-size: .94rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color .2s ease, background-color .2s ease;
+}
+
+nav.custom-navbar .navbar-nav .nav-link:hover,
+nav.custom-navbar .navbar-nav .nav-link:focus-visible {
+    color: #1769d2 !important;
+    background: #eff6ff;
+}
+
+nav.custom-navbar .navbar-nav .nav-item.ms-lg-3 {
+    margin-left: 12px !important;
+}
+
+nav.custom-navbar .navbar-nav .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 17px !important;
+    border-radius: 9px;
+    white-space: nowrap;
+    font-size: .9rem;
+    font-weight: 650;
+}
+
+@media (max-width: 991.98px) {
+    nav.custom-navbar {
+        min-height: 72px;
+    }
+
+    nav.custom-navbar > .container {
+        gap: 12px;
+    }
+
+    nav.custom-navbar .navbar-brand {
+        min-width: 0;
+    }
+
+    nav.custom-navbar .navbar-brand img {
+        width: 50px !important;
+        height: 50px !important;
+        flex-basis: 50px;
+    }
+
+    nav.custom-navbar .navbar-nav {
+        align-items: stretch;
+        gap: 3px;
+        padding: 12px 0 8px;
+    }
+
+    nav.custom-navbar .navbar-nav .nav-link {
+        justify-content: flex-start;
+        padding: 10px 13px !important;
+    }
+
+    nav.custom-navbar .navbar-nav .nav-item.ms-lg-3 {
+        margin: 8px 0 0 !important;
+    }
+
+    nav.custom-navbar .navbar-nav .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    nav.custom-navbar .navbar-brand img {
+        width: 44px !important;
+        height: 44px !important;
+        flex-basis: 44px;
+    }
+
+    nav.custom-navbar .brand-title {
+        font-size: .98rem;
+    }
+
+    nav.custom-navbar .brand-text small {
+        font-size: .67rem;
+    }
+}

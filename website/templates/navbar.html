@@ -1,0 +1,147 @@
+{% load static %}
+
+<!-- ==========================================
+                PREMIUM NAVBAR
+========================================== -->
+
+<nav class="navbar navbar-expand-lg custom-navbar fixed-top">
+
+    <div class="container">
+
+        <!-- Logo -->
+
+        <a class="navbar-brand"
+           href="{% url 'home' %}">
+
+            <img src="{% static 'images/logo.png' %}"
+                 alt="English World Academy">
+
+            <div class="brand-text">
+
+                <span class="brand-title">
+
+                    English World Academy
+
+                </span>
+
+                <small>
+
+                    Speak English • Build Confidence
+
+                </small>
+
+            </div>
+
+        </a>
+
+        <!-- Mobile Toggle -->
+
+        <button class="navbar-toggler"
+
+                type="button"
+
+                data-bs-toggle="collapse"
+
+                data-bs-target="#mainNavbar"
+
+                aria-controls="mainNavbar"
+
+                aria-expanded="false"
+
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <!-- Menu -->
+
+        <div class="collapse navbar-collapse"
+
+             id="mainNavbar">
+
+            <ul class="navbar-nav ms-auto align-items-lg-center ewa-nav-links">
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+
+                       href="{% url 'home' %}">
+
+                        Home
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+
+                       href="{% url 'about' %}">
+
+                        About
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+
+                       href="{% url 'courses' %}">
+
+                        Courses
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+
+                       href="{% url 'gallery' %}">
+
+                        Gallery
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+
+                       href="{% url 'contact' %}">
+
+                        Contact
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item ms-lg-3">
+
+                    <a href="https://wa.me/919606612772?text=Hello%20English%20World%20Academy,%20I%20would%20like%20to%20know%20about%20your%20courses."
+
+                       target="_blank"
+
+                       class="btn btn-primary">
+
+                        <i class="bi bi-whatsapp me-2"></i>
+
+                        Book Free Demo
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</nav>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>my website</title>
+    </head>
+    <body>
+        <h1>Hello, i am mohan</h1>
+        <h2>i learn web development</h2>
+        <p>i am learning web development</p>
+
+            <h2>My sills</h2>
+            <ol>
+                <li>HTML</li>
+                <li>CSS</li>
+                <li>JavaScript</li>
+                
+            </ol>
+        </body>
+    
+
+    </html>

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ course.name }} | English World Academy{% endblock %}
+{% block meta_description %}Learn about {{ course.name }} at English World Academy in Dharwad, including course details, duration, and enrollment information.{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <p><a href="{% url 'courses' %}">&larr; All courses</a></p>
+
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>
+        {% endfor %}
+
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-6">
+                <div class="course-box-image rounded-4 overflow-hidden">
+                    {% if course.image %}
+                        <img class="w-100" src="{{ course.image.url }}" alt="{{ course.name }}">
+                    {% else %}
+                        <img class="w-100" src="{% static 'images/hero-banner.jpg' %}" alt="{{ course.name }}">
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <span class="section-badge">{{ course.get_category_display }}</span>
+                <h1 class="section-title mt-3">{{ course.name }}</h1>
+                <p class="lead">{{ course.description|linebreaksbr }}</p>
+                <dl class="row">
+                    <dt class="col-sm-4">Duration</dt>
+                    <dd class="col-sm-8">{{ course.duration }}</dd>
+                    <dt class="col-sm-4">Course fee</dt>
+                    <dd class="col-sm-8">
+                        {% if course.fee is not None %}
+                            ₹{{ course.fee }}
+                        {% else %}
+                            Contact the academy for fee information
+                        {% endif %}
+                    </dd>
+                </dl>
+
+                {% if existing_enrollment %}
+                    <div class="alert alert-info" role="status">
+                        Your enrollment status: <strong>{{ existing_enrollment.get_status_display }}</strong>
+                        <a class="d-block mt-2" href="{% url 'student_enrollments' %}">View my enrollments</a>
+                    </div>
+                {% elif is_student %}
+                    <form method="post" action="{% url 'enroll_in_course' course.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-primary btn-lg" type="submit">Enroll now</button>
+                    </form>
+                {% elif user.is_authenticated %}
+                    <p class="text-muted">Student accounts are required to enroll in courses.</p>
+                    <a class="btn btn-primary" href="{% url 'student_register' %}">Create a student account</a>
+                {% else %}
+                    <p class="text-muted">Sign in or create a student account to enroll.</p>
+                    <a class="btn btn-primary" href="{% url 'student_register' %}">Register to enroll</a>
+                    <a class="btn btn-outline-primary" href="{% url 'student_login' %}">Student login</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

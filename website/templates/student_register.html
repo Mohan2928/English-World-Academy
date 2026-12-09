@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Student Registration | English World Academy{% endblock %}
+{% block meta_description %}Create a student account at English World Academy to enroll in courses and manage your learning profile.{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-xl-6">
+                <div class="contact-form-wrapper p-4 p-md-5">
+                    <span class="section-badge">Student account</span>
+                    <h1 class="section-title mt-3">Create your account</h1>
+                    <p class="section-description">Register to request enrollment and track your course status.</p>
+
+                    {% for error in form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">{{ error }}</div>
+                    {% endfor %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                        <button class="btn btn-primary w-100" type="submit">Create student account</button>
+                    </form>
+
+                    <p class="mb-0 mt-4 text-center">
+                        Already registered? <a href="{% url 'student_login' %}">Sign in</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
