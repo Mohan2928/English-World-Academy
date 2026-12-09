@@ -242,3 +242,26 @@ Full backup and disaster recovery procedures are documented in [BACKUP_AND_RECOV
 5. Admin Portal (`/admin-portal/login`) and Student Portal (`/login`) authenticate with secure cookies (`HttpOnly`, `Secure`, `SameSite=Lax`).
 6. Protected course materials download only for authorized/enrolled users.
 7. Daily `pg_dump` cron job and `certbot.timer` are active.
+
+---
+
+## 11. Optional AI Academy Assistant & Ollama
+
+The Academy Visitor Assistant (`/api/assistant/chat/`) is **optional and disabled by default** (`AI_ASSISTANT_ENABLED=False`). All core public website, Student Portal, and Admin Portal features operate normally when AI is disabled.
+
+### Environment Variables
+```bash
+AI_ASSISTANT_ENABLED=False
+AI_OLLAMA_ENABLED=False
+AI_PROVIDER_URL=http://127.0.0.1:11434
+AI_MODEL_NAME=llama3.2:3b
+AI_REQUEST_TIMEOUT_SECONDS=8
+DRF_THROTTLE_ASSISTANT=20/hour
+```
+
+### Deployment Guidelines
+- **Verify Information Before Enabling:** Keep `AI_ASSISTANT_ENABLED=False` until official academy contact details, timings, course durations, and initial FAQs are verified and published in the Admin Portal.
+- **Zero-LLM Deterministic Mode:** With `AI_ASSISTANT_ENABLED=True` and `AI_OLLAMA_ENABLED=False`, the assistant uses the Phase A deterministic responder backed by public courses, published FAQs, and published announcements without needing Ollama.
+- **Separate Ollama Process:** If enabling `AI_OLLAMA_ENABLED=True`, Ollama must be installed and running as a separate service, and `AI_PROVIDER_URL` (`http://127.0.0.1:11434`) must be reachable from the Django/Gunicorn server.
+- **VPS Memory Sizing (Estimates Only):** A 2 GB RAM Droplet should **not** run a 3B model (`llama3.2:3b`) alongside Django, Gunicorn, Nginx, and PostgreSQL 18; use deterministic mode on 2 GB servers. Larger RAM figures (e.g., 4–8 GB+ RAM for 3B models) are estimates only, not guarantees—benchmark under expected load before enabling.
+- **Network Isolation:** Bind Ollama strictly to `127.0.0.1` and **never expose Ollama (port `11434`) directly to the public internet** via Nginx or UFW firewall rules.
