@@ -22,7 +22,8 @@ from .forms import (
     StudentProfileForm,
     StudentRegistrationForm,
 )
-from .models import Course, CourseEnrollment, Gallery, Review, StudentProfile
+from .models import Course, CourseEnrollment, Gallery, LoginAttemptTracker, Review, StudentProfile
+from .security_lockout import check_login_blocked, record_failed_login, record_successful_login
 
 User = get_user_model()
 
@@ -77,19 +78,19 @@ def about(request):
 
 
 def courses(request):
-    available_courses = Course.objects.filter(is_active=True)
+    available_courses = Course.objects.filter(is_active=True, is_public=True).order_by("id")
     return render(
         request,
         "courses.html",
         {
             "courses": available_courses,
-            "course_count": Course.objects.count(),
+            "course_count": available_courses.count(),
         },
     )
 
 
 def course_detail(request, pk):
-    course = get_object_or_404(Course, pk=pk, is_active=True)
+    course = get_object_or_404(Course, pk=pk, is_active=True, is_public=True)
     existing_enrollment = None
     is_student = False
     if request.user.is_authenticated:
@@ -138,18 +139,41 @@ def student_login(request):
     form = StudentLoginForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         email = form.cleaned_data["email"].strip().lower()
-        user = authenticate(request, username=email, password=form.cleaned_data["password"])
-        if user is not None:
-            try:
-                user.student_profile
-            except StudentProfile.DoesNotExist:
-                form.add_error(None, "The email address or password is incorrect.")
-            else:
-                auth_login(request, user)
-                messages.success(request, "You are now signed in.")
-                return redirect("student_dashboard")
+        is_blocked, remaining_sec = check_login_blocked(LoginAttemptTracker.SCOPE_STUDENT, email)
+        if is_blocked:
+            remaining_mins = max(1, (remaining_sec + 59) // 60)
+            form.add_error(
+                None,
+                f"Too many failed login attempts. Account is temporarily blocked for 1 hour. Please try again in {remaining_mins} minutes.",
+            )
         else:
-            form.add_error(None, "The email address or password is incorrect.")
+            user = authenticate(request, username=email, password=form.cleaned_data["password"])
+            if user is not None:
+                try:
+                    user.student_profile
+                except StudentProfile.DoesNotExist:
+                    now_blocked, _, _ = record_failed_login(LoginAttemptTracker.SCOPE_STUDENT, email)
+                    if now_blocked:
+                        form.add_error(
+                            None,
+                            "Too many failed login attempts. Account is temporarily blocked for 1 hour. Please try again later.",
+                        )
+                    else:
+                        form.add_error(None, "The email address or password is incorrect.")
+                else:
+                    record_successful_login(LoginAttemptTracker.SCOPE_STUDENT, email)
+                    auth_login(request, user)
+                    messages.success(request, "You are now signed in.")
+                    return redirect("student_dashboard")
+            else:
+                now_blocked, _, _ = record_failed_login(LoginAttemptTracker.SCOPE_STUDENT, email)
+                if now_blocked:
+                    form.add_error(
+                        None,
+                        "Too many failed login attempts. Account is temporarily blocked for 1 hour. Please try again later.",
+                    )
+                else:
+                    form.add_error(None, "The email address or password is incorrect.")
 
     return render(request, "student_login.html", {"form": form})
 

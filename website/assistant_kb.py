@@ -40,6 +40,16 @@ def _tokenize(text: str) -> set[str]:
     return {t for t in tokens if len(t) > 1 and t not in _STOPWORDS}
 
 
+VERIFIED_ACADEMY_INFO = {
+    "address": (
+        "#66 Srinivas Nilaya, Lingyat Bhavan, Near Kadamba PG, "
+        "2nd Cross, Jay Nagar, Dharwad – 580001, Karnataka."
+    ),
+    "phone_whatsapp": "+91 96066 12772",
+    "working_hours": "Monday–Saturday, 9:00 AM–7:00 PM.",
+}
+
+
 def load_public_knowledge() -> dict:
     """Load read-only, public-safe academy courses, FAQs, and announcements."""
     courses = [
@@ -68,6 +78,7 @@ def load_public_knowledge() -> dict:
     ]
 
     return {
+        "academy_info": dict(VERIFIED_ACADEMY_INFO),
         "courses": courses,
         "faqs": faqs,
         "announcements": announcements,
@@ -76,7 +87,16 @@ def load_public_knowledge() -> dict:
 
 def build_public_context_text(kb: dict) -> str:
     """Format public-only academy knowledge into a safe plain-text prompt context."""
-    lines = ["Verified Public Courses:"]
+    info = kb.get("academy_info") or {}
+    lines = ["Verified Academy Information:"]
+    if info.get("address"):
+        lines.append(f"- Address: {info['address']}")
+    if info.get("phone_whatsapp"):
+        lines.append(f"- Phone / WhatsApp: {info['phone_whatsapp']}")
+    if info.get("working_hours"):
+        lines.append(f"- Working Hours: {info['working_hours']}")
+
+    lines.append("\nVerified Public Courses:")
     if kb["courses"]:
         for c in kb["courses"]:
             dur = f" | Duration: {c['duration']}" if c.get("duration") else ""
@@ -206,7 +226,67 @@ def answer_visitor_question(query: str) -> dict:
             "source": "ollama",
         }
 
-    # 3. Match published FAQs
+    # 3. Verified academy contact/location/working-hours info
+    asks_student_pii = "student" in q_tokens and any(
+        w in q_tokens
+        for w in ("email", "phone", "number", "mobile", "address", "name", "details", "info", "profile", "record", "records")
+    )
+    if asks_student_pii:
+        return {
+            "reply": (
+                "I cannot share fee details, student records, admin information, or internal academy data. "
+                "Please visit the Contact page (/contact) or Student/Admin portal as appropriate."
+            ),
+            "source": "policy_boundary",
+        }
+
+    asks_email = any(w in q_tokens for w in ("email", "mail")) or "e-mail" in lower
+    asks_batch_or_admission = any(
+        w in q_tokens
+        for w in ("batch", "batches", "admission", "admissions", "enroll", "enrol", "enrollment", "enrolment")
+    )
+    asks_address = (not asks_email) and any(
+        w in q_tokens for w in ("address", "location", "located", "where", "dharwad", "directions", "map", "maps")
+    )
+    asks_phone = (
+        any(w in q_tokens for w in ("phone", "whatsapp", "call", "mobile", "number", "telephone"))
+        or "contact number" in lower
+    )
+    asks_hours = (not asks_batch_or_admission) and (
+        any(
+            w in q_tokens
+            for w in ("hours", "timing", "timings", "open", "opens", "close", "closes", "monday", "saturday", "sunday", "weekend")
+        )
+        or "working hours" in lower
+        or "opening hours" in lower
+        or "office hours" in lower
+    )
+
+    if asks_address or asks_phone or asks_hours:
+        info = kb.get("academy_info") or {}
+        parts = []
+        if asks_address and info.get("address"):
+            parts.append(f"Address: {info['address']}")
+        if asks_phone and info.get("phone_whatsapp"):
+            parts.append(f"Phone / WhatsApp: {info['phone_whatsapp']}")
+        if asks_hours and info.get("working_hours"):
+            parts.append(f"Working hours: {info['working_hours']}")
+        if parts:
+            return {
+                "reply": "\n".join(parts),
+                "source": "academy_info",
+            }
+
+    if asks_email:
+        return {
+            "reply": (
+                "I don't have verified information on that question right now. "
+                "Please visit our Contact page (/contact) so our academy team can help you directly."
+            ),
+            "source": "fallback",
+        }
+
+    # 4. Match published FAQs
     best_faq = None
     best_faq_score = 0
     for faq in kb["faqs"]:
@@ -221,30 +301,31 @@ def answer_visitor_question(query: str) -> dict:
             "source": "faq",
         }
 
-    # 4. Match public courses (specific course or general course list)
-    wants_courses = any(w in q_tokens for w in ("course", "courses", "program", "programs", "class", "classes", "batch", "batches"))
-    best_course = None
-    best_course_score = 0
-    for c in kb["courses"]:
-        c_tokens = _tokenize(f"{c['name']} {c['category']} {c['description']}")
-        score = len(q_tokens & c_tokens)
-        if score > best_course_score:
-            best_course_score = score
-            best_course = c
-
-    if best_course and best_course_score >= 2:
-        dur = f" (Duration: {best_course['duration']})" if best_course.get("duration") else ""
-        return {
-            "reply": (
-                f"{best_course['name']} [{best_course['category']}]{dur}\n"
-                f"{best_course['description']}\n\n"
-                "For admission guidance or batch enquiries, please visit /courses or /contact."
-            ),
-            "source": "course",
-        }
-
-    # 5. Match published announcements / notices
+    # 5. Match specific public courses (unless asking specifically about notices, batch timings, or admissions)
     wants_notices = any(w in q_tokens for w in ("announcement", "announcements", "notice", "notices", "update", "updates"))
+    wants_courses = any(w in q_tokens for w in ("course", "courses", "program", "programs", "class", "classes", "batch", "batches"))
+    if not wants_notices and not asks_batch_or_admission:
+        best_course = None
+        best_course_score = 0
+        for c in kb["courses"]:
+            c_tokens = _tokenize(f"{c['name']} {c['category']} {c['description']}")
+            score = len(q_tokens & c_tokens)
+            if score > best_course_score:
+                best_course_score = score
+                best_course = c
+
+        if best_course and best_course_score >= 2:
+            dur = f" (Duration: {best_course['duration']})" if best_course.get("duration") else ""
+            return {
+                "reply": (
+                    f"{best_course['name']} [{best_course['category']}]{dur}\n"
+                    f"{best_course['description']}\n\n"
+                    "For admission guidance or batch enquiries, please visit /courses or /contact."
+                ),
+                "source": "course",
+            }
+
+    # 6. Match published announcements / notices
     best_notice = None
     best_notice_score = 0
     for n in kb["announcements"]:
@@ -263,6 +344,16 @@ def answer_visitor_question(query: str) -> dict:
         return {
             "reply": f"Latest announcement - {latest['title']}: {latest['content']}",
             "source": "announcement",
+        }
+
+    # Do not invent batch timings or admission details via generic course list
+    if asks_batch_or_admission:
+        return {
+            "reply": (
+                "I don't have verified information on that question right now. "
+                "Please visit our Contact page (/contact) so our academy team can help you directly."
+            ),
+            "source": "fallback",
         }
 
     # 6. General course list query

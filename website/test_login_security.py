@@ -392,3 +392,105 @@ class LoginSecurityLockoutTests(TestCase):
         )
         self.assertEqual(admin_login_res.status_code, 200)
         self.assertIn("Admin authenticated successfully", admin_login_res.json()["detail"])
+
+    def test_11_legacy_student_login_enforces_lockout_and_resets_on_success(self):
+        """
+        Verify legacy student_login view enforces 5 failed attempts -> 1-hour lockout
+        and clears tracker on valid login.
+        """
+        email = "student_secure@example.com"
+        legacy_url = reverse("student_login")
+        base_time = timezone.now()
+
+        for i in range(1, 6):
+            current_time = base_time + timedelta(seconds=i * 10)
+            with patch("django.utils.timezone.now", return_value=current_time):
+                res = self.client.post(legacy_url, {"email": email, "password": "WrongPassword!"})
+            self.assertEqual(res.status_code, 200)
+
+        tracker = LoginAttemptTracker.objects.get(scope=LoginAttemptTracker.SCOPE_STUDENT, identifier=email)
+        self.assertIsNotNone(tracker.blocked_until)
+
+        # Even with the right password during lockout, login is blocked
+        with patch("django.utils.timezone.now", return_value=base_time + timedelta(minutes=10)):
+            blocked_res = self.client.post(legacy_url, {"email": email, "password": "CorrectStudentPass123!"})
+        self.assertEqual(blocked_res.status_code, 200)
+        self.assertContains(blocked_res, "temporarily blocked")
+
+        # After 1-hour lockout expires, valid login succeeds and resets tracker
+        with patch("django.utils.timezone.now", return_value=base_time + timedelta(hours=1, minutes=5)):
+            ok_res = self.client.post(legacy_url, {"email": email, "password": "CorrectStudentPass123!"})
+        self.assertEqual(ok_res.status_code, 302)
+        self.assertFalse(
+            LoginAttemptTracker.objects.filter(scope=LoginAttemptTracker.SCOPE_STUDENT, identifier=email).exists()
+        )
+
+    def test_12_legacy_courses_view_excludes_internal_and_inactive_courses(self):
+        """
+        Verify legacy courses and course_detail views only expose is_active=True and is_public=True courses.
+        """
+        from website.models import Course
+
+        public_course = Course.objects.create(
+            name="Public Spoken English",
+            category=Course.Category.SPOKEN_ENGLISH,
+            description="Public course",
+            duration="8 Weeks",
+            fee="4500.00",
+            is_active=True,
+            is_public=True,
+        )
+        internal_course = Course.objects.create(
+            name="Internal Batch Only",
+            category=Course.Category.SPOKEN_ENGLISH,
+            description="Internal course",
+            duration="8 Weeks",
+            fee="4500.00",
+            is_active=True,
+            is_public=False,
+        )
+        inactive_public = Course.objects.create(
+            name="Inactive Public Course",
+            category=Course.Category.SPOKEN_ENGLISH,
+            description="Inactive course",
+            duration="8 Weeks",
+            fee="4500.00",
+            is_active=False,
+            is_public=True,
+        )
+
+        list_res = self.client.get(reverse("courses"))
+        self.assertEqual(list_res.status_code, 200)
+        self.assertContains(list_res, "Public Spoken English")
+        self.assertNotContains(list_res, "Internal Batch Only")
+        self.assertNotContains(list_res, "Inactive Public Course")
+
+        self.assertEqual(self.client.get(reverse("course_detail", kwargs={"pk": public_course.id})).status_code, 200)
+        self.assertEqual(self.client.get(reverse("course_detail", kwargs={"pk": internal_course.id})).status_code, 404)
+        self.assertEqual(self.client.get(reverse("course_detail", kwargs={"pk": inactive_public.id})).status_code, 404)
+
+    def test_13_use_postgres_tests_flag_selects_postgresql_backend(self):
+        """
+        Verify USE_POSTGRES_TESTS=True configures PostgreSQL backend during test runs.
+        """
+        import os
+        import subprocess
+        import sys
+
+        code = (
+            "import os, sys; "
+            "sys.argv = ['manage.py', 'test']; "
+            "os.environ['USE_POSTGRES_TESTS'] = 'True'; "
+            "os.environ['DJANGO_DEBUG'] = 'True'; "
+            "os.environ['DB_NAME'] = 'english_world_academy'; "
+            "os.environ['DB_USER'] = 'postgres'; "
+            "os.environ['DB_PASSWORD'] = 'ci_test_password'; "
+            "from django.conf import settings; "
+            "assert settings.DATABASES['default']['ENGINE'] == 'django.db.backends.postgresql'; "
+            "print('PG_CI_DB_OK')"
+        )
+        env = os.environ.copy()
+        env["DJANGO_SETTINGS_MODULE"] = "academy.settings"
+        res = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("PG_CI_DB_OK", res.stdout)

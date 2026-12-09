@@ -105,8 +105,9 @@ TEMPLATES = [
 WSGI_APPLICATION = "academy.wsgi.application"
 ASGI_APPLICATION = "academy.asgi.application"
 
-# PostgreSQL is the configured application database; in-memory SQLite is used during automated test runs.
-if "test" in sys.argv:
+# PostgreSQL is the configured application database; in-memory SQLite is used for local test runs
+# unless USE_POSTGRES_TESTS=True (e.g., GitHub Actions PostgreSQL 18 CI).
+if "test" in sys.argv and not env_bool("USE_POSTGRES_TESTS", False):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
@@ -147,6 +148,23 @@ db_sslmode = os.getenv("DB_SSLMODE")
 if db_sslmode and "test" not in sys.argv:
     DATABASES["default"]["OPTIONS"]["sslmode"] = db_sslmode
 
+# Shared cache for multi-worker DRF throttling in production (DatabaseCache on PostgreSQL)
+DJANGO_CACHE_TABLE = os.getenv("DJANGO_CACHE_TABLE", "ewa_cache_table").strip() or "ewa_cache_table"
+if DEBUG or "test" in sys.argv:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "ewa-local-cache",
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": DJANGO_CACHE_TABLE,
+        }
+    }
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -172,10 +190,11 @@ SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", not DEBUG and "test
 SESSION_COOKIE_SECURE = env_bool("DJANGO_SESSION_COOKIE_SECURE", not DEBUG)
 CSRF_COOKIE_SECURE = env_bool("DJANGO_CSRF_COOKIE_SECURE", not DEBUG)
 SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = int(os.getenv("DJANGO_SESSION_COOKIE_AGE", "28800"))
 CSRF_COOKIE_HTTPONLY = False
 SESSION_COOKIE_SAMESITE = os.getenv("DJANGO_SESSION_COOKIE_SAMESITE", "Lax")
 CSRF_COOKIE_SAMESITE = os.getenv("DJANGO_CSRF_COOKIE_SAMESITE", "Lax")
-SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_SECURE_HSTS_SECONDS", "0" if DEBUG else "3600"))
+SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_SECURE_HSTS_SECONDS", "0" if DEBUG else "31536000"))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", False)
 SECURE_HSTS_PRELOAD = env_bool("DJANGO_SECURE_HSTS_PRELOAD", False)
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -194,6 +213,17 @@ LOGIN_REDIRECT_URL = "student_dashboard"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework.authentication.SessionAuthentication",
+    ),
+    "DEFAULT_PERMISSION_CLASSES": (
+        "rest_framework.permissions.IsAuthenticated",
+    ),
+    "DEFAULT_RENDERER_CLASSES": (
+        (
+            "rest_framework.renderers.JSONRenderer",
+            "rest_framework.renderers.BrowsableAPIRenderer",
+        )
+        if DEBUG
+        else ("rest_framework.renderers.JSONRenderer",)
     ),
     "DEFAULT_THROTTLE_CLASSES": (
         "rest_framework.throttling.AnonRateThrottle",
@@ -252,9 +282,64 @@ if not DEBUG and "test" not in sys.argv:
 SENTRY_DSN = os.getenv("SENTRY_DSN", "").strip()
 
 
+_SENTRY_SENSITIVE_KEYS = (
+    "password",
+    "current_password",
+    "new_password",
+    "confirm_password",
+    "token",
+    "uid",
+    "csrfmiddlewaretoken",
+    "admin_notes",
+    "admin_remarks",
+    "secret",
+    "key",
+    "phone",
+    "email",
+)
+
+
+def _scrub_sentry_value(value):
+    """Recursively scrub sensitive keys from nested dicts and lists in Sentry payloads."""
+    if isinstance(value, dict):
+        cleaned = {}
+        for k, v in value.items():
+            if any(s in str(k).lower() for s in _SENTRY_SENSITIVE_KEYS):
+                cleaned[k] = "[REDACTED]"
+            else:
+                cleaned[k] = _scrub_sentry_value(v)
+        return cleaned
+    if isinstance(value, list):
+        return [_scrub_sentry_value(item) for item in value]
+    if isinstance(value, tuple):
+        return [_scrub_sentry_value(item) for item in value]
+    return value
+
+
+def _scrub_query_string(query_string):
+    """Redact sensitive query-string parameter values while preserving parameter names."""
+    if isinstance(query_string, str):
+        if not query_string:
+            return query_string
+        parts = []
+        for segment in query_string.split("&"):
+            if "=" in segment:
+                k, v = segment.split("=", 1)
+                if any(s in k.lower() for s in _SENTRY_SENSITIVE_KEYS):
+                    parts.append(f"{k}=[REDACTED]")
+                else:
+                    parts.append(f"{k}={v}")
+            else:
+                parts.append(segment)
+        return "&".join(parts)
+    if isinstance(query_string, (dict, list, tuple)):
+        return _scrub_sentry_value(query_string)
+    return query_string
+
+
 def scrub_sentry_event(event: dict, hint: dict) -> dict:
     """
-    Scrub sensitive credentials, tokens, cookies, and PII from Sentry error payloads.
+    Scrub sensitive credentials, tokens, cookies, query strings, and PII from Sentry error payloads.
     Redacts passwords, CSRF tokens, session IDs, authorization headers, and contact notes.
     """
     request_data = event.get("request")
@@ -270,27 +355,16 @@ def scrub_sentry_event(event: dict, hint: dict) -> dict:
         if "cookies" in request_data:
             request_data["cookies"] = "[REDACTED]"
 
-        # 3. Scrub request payload fields
-        data = request_data.get("data")
-        if isinstance(data, dict):
-            sensitive_keys = {
-                "password",
-                "current_password",
-                "new_password",
-                "confirm_password",
-                "token",
-                "csrfmiddlewaretoken",
-                "admin_notes",
-                "admin_remarks",
-                "secret",
-                "key",
-                "phone",
-            }
-            for k in list(data.keys()):
-                if any(s in k.lower() for s in sensitive_keys):
-                    data[k] = "[REDACTED]"
+        # 3. Scrub query string parameters
+        if "query_string" in request_data:
+            request_data["query_string"] = _scrub_query_string(request_data["query_string"])
 
-    # 4. Scrub user personally identifiable information
+        # 4. Scrub nested request payload fields (dicts and lists)
+        data = request_data.get("data")
+        if isinstance(data, (dict, list, tuple)):
+            request_data["data"] = _scrub_sentry_value(data)
+
+    # 5. Scrub user personally identifiable information
     user_data = event.get("user")
     if user_data and isinstance(user_data, dict):
         user_data.pop("email", None)

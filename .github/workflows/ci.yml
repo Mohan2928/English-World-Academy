@@ -26,6 +26,7 @@ jobs:
 
     env:
       DJANGO_DEBUG: "True"
+      USE_POSTGRES_TESTS: "True"
       DB_NAME: english_world_academy
       DB_USER: postgres
       DB_PASSWORD: ci_test_password

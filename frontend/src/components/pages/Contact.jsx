@@ -60,10 +60,6 @@ export default function Contact() {
                 <a href="tel:+919606612772" className="text-blue-600 font-semibold hover:underline">+91 96066 12772</a>
                 <span className="block text-sm text-gray-500 mt-0.5">(Listed contact: 08105988716)</span>
               </p>
-              <p className="mb-3 text-gray-700">
-                <strong className="block text-gray-900 mb-1">✉️ Email:</strong>
-                <a href="mailto:info@englishworldacademy.com" className="text-blue-600 hover:underline">info@englishworldacademy.com</a>
-              </p>
               <p className="text-gray-700">
                 <strong className="block text-gray-900 mb-1">🕒 Working Hours:</strong>
                 Monday to Saturday: 9:00 AM – 7:00 PM<br />

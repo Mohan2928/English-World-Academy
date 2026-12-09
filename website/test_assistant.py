@@ -249,3 +249,46 @@ class AcademyAssistantTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json()["source"], "policy_boundary")
         mock_open.assert_not_called()
+
+    @override_settings(AI_ASSISTANT_ENABLED=True)
+    def test_verified_academy_info_responses(self):
+        res_addr = self._post_chat({"message": "What is the academy address in Dharwad?"})
+        self.assertEqual(res_addr.status_code, 200)
+        self.assertEqual(res_addr.json()["source"], "academy_info")
+        self.assertIn(
+            "#66 Srinivas Nilaya, Lingyat Bhavan, Near Kadamba PG, 2nd Cross, Jay Nagar, Dharwad – 580001, Karnataka.",
+            res_addr.json()["reply"],
+        )
+
+        res_phone = self._post_chat({"message": "What is your WhatsApp or phone number?"})
+        self.assertEqual(res_phone.status_code, 200)
+        self.assertEqual(res_phone.json()["source"], "academy_info")
+        self.assertIn("+91 96066 12772", res_phone.json()["reply"])
+
+        res_hours = self._post_chat({"message": "What are your working hours?"})
+        self.assertEqual(res_hours.status_code, 200)
+        self.assertEqual(res_hours.json()["source"], "academy_info")
+        self.assertIn("Monday–Saturday, 9:00 AM–7:00 PM.", res_hours.json()["reply"])
+
+    @override_settings(AI_ASSISTANT_ENABLED=True)
+    def test_unverified_email_duration_batch_and_admission_not_invented(self):
+        self.public_course.duration = "Awaiting configuration"
+        self.public_course.save(update_fields=["duration"])
+
+        for q in (
+            "What is your email address?",
+            "What are your batch timings?",
+            "What is the admission process?",
+        ):
+            res = self._post_chat({"message": q})
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.json()["source"], "fallback")
+            reply = res.json()["reply"]
+            self.assertIn("/contact", reply)
+            self.assertNotIn("@", reply)
+            self.assertNotIn("info@englishworldacademy.com", reply)
+
+        res_dur = self._post_chat({"message": "What is the duration of Spoken English & Fluency?"})
+        self.assertEqual(res_dur.status_code, 200)
+        self.assertIn("Awaiting configuration", res_dur.json()["reply"])
+        self.assertNotIn("8 Weeks", res_dur.json()["reply"])

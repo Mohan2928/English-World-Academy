@@ -845,23 +845,6 @@ export default function Home() {
                       </a>
                     </div>
                   </div>
-                  <div className="flex items-start gap-4">
-                    <span
-                      className="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-lg shrink-0"
-                      aria-hidden="true"
-                    >
-                      ✉
-                    </span>
-                    <div>
-                      <strong className="block text-slate-900 text-base mb-0.5">Email</strong>
-                      <a
-                        href="mailto:info@englishworldacademy.com"
-                        className="text-blue-700 hover:underline font-medium text-base break-all"
-                      >
-                        info@englishworldacademy.com
-                      </a>
-                    </div>
-                  </div>
                 </div>
               </div>
 

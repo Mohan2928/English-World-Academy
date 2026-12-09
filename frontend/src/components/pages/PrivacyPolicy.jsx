@@ -146,7 +146,6 @@ export default function PrivacyPolicy() {
               <p className="font-bold text-gray-900">English World Academy</p>
               <p>#66 Srinivas Nilaya, Lingyat Bhavan, Near Kadamba PG, 2nd Cross, Jay Nagar, Dharwad - 580001, Karnataka, India</p>
               <p>Phone: <a href="tel:+919606612772" className="text-blue-600 hover:underline">+91 96066 12772</a></p>
-              <p>Email: <a href="mailto:info@englishworldacademy.com" className="text-blue-600 hover:underline">info@englishworldacademy.com</a></p>
             </div>
           </div>
         </div>

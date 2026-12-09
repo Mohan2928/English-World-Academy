@@ -386,3 +386,74 @@ class CourseMaterialsTests(TestCase):
         student_course = next(c for c in student_res.json() if c["id"] == self.course.id)
         self.assertNotIn("fee", student_course)
 
+    # 15. Module 11 Step 1: Forced password change blocks material list & download
+    def test_15_must_change_password_blocks_material_list_and_download(self):
+        dummy_file = SimpleUploadedFile("protected_notes.txt", b"Secret study notes", content_type="text/plain")
+        mat = CourseMaterial.objects.create(
+            course=self.course,
+            title="Protected Notes",
+            material_type=CourseMaterial.MaterialType.DOCUMENT,
+            file=dummy_file,
+        )
+
+        # Admin resets student password -> must_change_password=True while agreed_to_terms remains True
+        self.client.force_login(self.admin)
+        reset_res = self.client.post(
+            reverse("api_admin_student_reset_password", kwargs={"pk": self.student_profile.id})
+        )
+        self.assertEqual(reset_res.status_code, 200)
+
+        self.student_user.refresh_from_db()
+        self.client.force_login(self.student_user)
+        list_res = self.client.get(reverse("api_student_course_materials", kwargs={"course_id": self.course.id}))
+        self.assertEqual(list_res.status_code, 403)
+
+        dl_res = self.client.get(reverse("api_material_download", kwargs={"pk": mat.id}))
+        self.assertEqual(dl_res.status_code, 403)
+
+        # Complete password change -> access restored for enrolled student, still denied for other student
+        sec = self.student_profile.security
+        sec.must_change_password = False
+        sec.save(update_fields=["must_change_password"])
+
+        self.assertEqual(
+            self.client.get(reverse("api_student_course_materials", kwargs={"course_id": self.course.id})).status_code,
+            200,
+        )
+        ok_dl = self.client.get(reverse("api_material_download", kwargs={"pk": mat.id}))
+        self.assertEqual(ok_dl.status_code, 200)
+        ok_dl.close()
+
+        self.client.force_login(self.other_student_user)
+        self.assertEqual(
+            self.client.get(reverse("api_material_download", kwargs={"pk": mat.id})).status_code,
+            403,
+        )
+
+    # 16. Module 11 Step 1: Inactive course blocks student material list & download
+    def test_16_inactive_course_blocks_student_materials_and_download(self):
+        dummy_file = SimpleUploadedFile("inactive_notes.txt", b"Archived course notes", content_type="text/plain")
+        mat = CourseMaterial.objects.create(
+            course=self.course,
+            title="Inactive Course Notes",
+            material_type=CourseMaterial.MaterialType.DOCUMENT,
+            file=dummy_file,
+        )
+
+        self.course.is_active = False
+        self.course.save(update_fields=["is_active"])
+
+        self.student_user.refresh_from_db()
+        self.client.force_login(self.student_user)
+        list_res = self.client.get(reverse("api_student_course_materials", kwargs={"course_id": self.course.id}))
+        self.assertEqual(list_res.status_code, 403)
+
+        dl_res = self.client.get(reverse("api_material_download", kwargs={"pk": mat.id}))
+        self.assertEqual(dl_res.status_code, 403)
+
+        # Admin retains access to manage/download materials on inactive courses
+        self.client.force_login(self.admin)
+        admin_dl = self.client.get(reverse("api_material_download", kwargs={"pk": mat.id}))
+        self.assertEqual(admin_dl.status_code, 200)
+        admin_dl.close()
+

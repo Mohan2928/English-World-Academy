@@ -108,14 +108,17 @@ DB_CONN_MAX_AGE=60
 DJANGO_SECURE_SSL_REDIRECT=True
 DJANGO_SESSION_COOKIE_SECURE=True
 DJANGO_CSRF_COOKIE_SECURE=True
+DJANGO_SESSION_COOKIE_AGE=28800
 DJANGO_SESSION_COOKIE_SAMESITE=Lax
 DJANGO_CSRF_COOKIE_SAMESITE=Lax
 DJANGO_SECURE_HSTS_SECONDS=31536000
 DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=False
 DJANGO_SECURE_HSTS_PRELOAD=False
+DJANGO_CACHE_TABLE=ewa_cache_table
 DJANGO_USE_X_FORWARDED_HOST=True
 DJANGO_USE_X_FORWARDED_PORT=True
 DJANGO_SECURE_PROXY_SSL_HEADER=True
+# Required True behind Nginx TLS termination so Django recognizes HTTPS and avoids redirect loops.
 
 # Transactional Email (SMTP)
 EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
@@ -148,6 +151,7 @@ pip install -r requirements.txt
 python manage.py check --deploy
 python manage.py showmigrations
 python manage.py migrate
+python manage.py createcachetable
 python manage.py collectstatic --noinput
 
 mkdir -p media protected_media
@@ -175,6 +179,8 @@ Optimized assets are written to `/var/www/english_world_academy/frontend/dist/` 
 ---
 
 ## 7. Gunicorn Systemd Service
+
+Create the Gunicorn log directory and assign `www-data:www-data` ownership **before** starting the service (otherwise `ewa-gunicorn.service` will fail to open `/var/log/gunicorn/ewa_access.log` and `ewa_error.log`):
 
 ```bash
 sudo mkdir -p /var/log/gunicorn
@@ -228,6 +234,10 @@ Full backup and disaster recovery procedures are documented in [BACKUP_AND_RECOV
     -d english_world_academy --clean --if-exists --no-owner --no-privileges \
     "/var/backups/english_world_academy/ewa_db_<TIMESTAMP>.dump"
   sudo systemctl start ewa-gunicorn
+  ```
+- **Daily Automated Cron Backup:** Run `crontab -e` (with `/var/backups/english_world_academy` owned by the backup user and `~/.pgpass` or root-protected env file) to schedule a daily 02:00 AM dump:
+  ```cron
+  0 2 * * * /usr/bin/pg_dump -h 127.0.0.1 -p 5432 -U ewa_prod_user -d english_world_academy -F c -f "/var/backups/english_world_academy/ewa_db_$(date +\%Y\%m\%d_\%H\%M\%S).dump"
   ```
 - Always archive `media/` and `protected_media/` alongside database dumps, and always take a `pg_dump` snapshot before running `python manage.py migrate`.
 

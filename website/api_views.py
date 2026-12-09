@@ -659,10 +659,11 @@ class StudentCourseMaterialListAPIView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        # Check approved enrollment
+        # Check approved enrollment for an active course
         is_approved = CourseEnrollment.objects.filter(
             student=student,
             course_id=course_id,
+            course__is_active=True,
             status=CourseEnrollment.Status.APPROVED,
         ).exists()
 
@@ -701,6 +702,11 @@ class CourseMaterialDownloadAPIView(APIView):
         else:
             try:
                 student = user.student_profile
+                if student_must_change_password(user):
+                    return Response(
+                        {"detail": "Password change required before downloading materials."},
+                        status=status.HTTP_403_FORBIDDEN,
+                    )
                 if student_must_agree_to_terms(user):
                     return Response(
                         {"detail": "You must agree to the Terms & Conditions and Privacy Policy before downloading materials."},
@@ -709,6 +715,7 @@ class CourseMaterialDownloadAPIView(APIView):
                 has_access = CourseEnrollment.objects.filter(
                     student=student,
                     course=material.course,
+                    course__is_active=True,
                     status=CourseEnrollment.Status.APPROVED,
                 ).exists()
             except Exception:
