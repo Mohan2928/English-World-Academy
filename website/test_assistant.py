@@ -1,4 +1,7 @@
+import json
+import urllib.error
 from decimal import Decimal
+from unittest.mock import MagicMock, patch
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -189,3 +192,60 @@ class AcademyAssistantTests(TestCase):
             res = self._post_chat({"message": f"hello {i}"})
             last_status = res.status_code
         self.assertEqual(last_status, 429)
+
+    @override_settings(
+        AI_ASSISTANT_ENABLED=True,
+        AI_OLLAMA_ENABLED=True,
+        AI_PROVIDER_URL="http://127.0.0.1:11434",
+        AI_MODEL_NAME="llama3.2:3b",
+    )
+    def test_ollama_success_uses_public_context_only(self):
+        mock_resp = MagicMock()
+        mock_resp.read.return_value = json.dumps({
+            "message": {"role": "assistant", "content": "We offer Spoken English & Fluency for 8 Weeks."}
+        }).encode("utf-8")
+        mock_resp.__enter__.return_value = mock_resp
+
+        with patch("website.assistant_kb.urllib.request.urlopen", return_value=mock_resp) as mock_open:
+            res = self._post_chat({"message": "Tell me about fluency classes"})
+
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["source"], "ollama")
+        self.assertIn("Spoken English & Fluency", res.json()["reply"])
+
+        sent_req = mock_open.call_args[0][0]
+        sent_body = sent_req.data.decode("utf-8")
+        self.assertIn("Spoken English & Fluency", sent_body)
+        self.assertNotIn("Secret Internal Batch", sent_body)
+        self.assertNotIn("4999", sent_body)
+        self.assertNotIn("private_student@test.local", sent_body)
+        self.assertNotIn("assistant_admin@test.local", sent_body)
+
+    @override_settings(AI_ASSISTANT_ENABLED=True, AI_OLLAMA_ENABLED=True)
+    def test_ollama_unavailable_timeout_and_invalid_json_fall_back_safely(self):
+        for exc in (
+            urllib.error.URLError("Connection refused"),
+            TimeoutError("Request timed out"),
+        ):
+            with patch("website.assistant_kb.urllib.request.urlopen", side_effect=exc):
+                res = self._post_chat({"message": "Are classes offline or online?"})
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.json()["source"], "faq")
+            self.assertIn("in person", res.json()["reply"])
+
+        bad_resp = MagicMock()
+        bad_resp.read.return_value = b"{not-valid-json"
+        bad_resp.__enter__.return_value = bad_resp
+        with patch("website.assistant_kb.urllib.request.urlopen", return_value=bad_resp):
+            res = self._post_chat({"message": "What is the weather on Mars?"})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["source"], "fallback")
+        self.assertIn("/contact", res.json()["reply"])
+
+    @override_settings(AI_ASSISTANT_ENABLED=True, AI_OLLAMA_ENABLED=True)
+    def test_policy_boundary_blocks_before_calling_ollama(self):
+        with patch("website.assistant_kb.urllib.request.urlopen") as mock_open:
+            res = self._post_chat({"message": "What is the course fee?"})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["source"], "policy_boundary")
+        mock_open.assert_not_called()

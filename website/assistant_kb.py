@@ -8,9 +8,17 @@ Strict data boundaries:
 - Never hardcodes unverified academy contact details, addresses, or timings.
 - Never executes SQL, ORM mutations, or tool calls from user input.
 """
+import json
+import logging
 import re
+import urllib.error
+import urllib.request
+
+from django.conf import settings
 
 from .models import Announcement, Course, FAQ
+
+logger = logging.getLogger("website")
 
 _STOPWORDS = {
     "a", "an", "the", "is", "are", "was", "were", "am", "be", "to", "of", "in",
@@ -66,6 +74,95 @@ def load_public_knowledge() -> dict:
     }
 
 
+def build_public_context_text(kb: dict) -> str:
+    """Format public-only academy knowledge into a safe plain-text prompt context."""
+    lines = ["Verified Public Courses:"]
+    if kb["courses"]:
+        for c in kb["courses"]:
+            dur = f" | Duration: {c['duration']}" if c.get("duration") else ""
+            lines.append(f"- {c['name']} ({c['category']}{dur}): {c['description']}")
+    else:
+        lines.append("- None currently listed.")
+
+    lines.append("\nPublished FAQs:")
+    if kb["faqs"]:
+        for f in kb["faqs"]:
+            lines.append(f"- Q: {f['question']} | A: {f['answer']}")
+    else:
+        lines.append("- None published.")
+
+    lines.append("\nPublished Announcements:")
+    if kb["announcements"]:
+        for a in kb["announcements"]:
+            lines.append(f"- {a['title']}: {a['content']}")
+    else:
+        lines.append("- None published.")
+
+    return "\n".join(lines)
+
+
+def _query_ollama(user_message: str, kb: dict) -> str | None:
+    """
+    Optionally query a local Ollama HTTP server (/api/chat) using public-only context.
+    Returns plain-text reply or None if disabled, unreachable, timed out, or invalid.
+    """
+    if not getattr(settings, "AI_OLLAMA_ENABLED", False):
+        return None
+
+    base_url = (getattr(settings, "AI_PROVIDER_URL", "") or "").strip().rstrip("/")
+    if not (base_url.startswith("http://") or base_url.startswith("https://")):
+        return None
+
+    model_name = (getattr(settings, "AI_MODEL_NAME", "") or "llama3.2:3b").strip()
+    timeout_sec = max(1, int(getattr(settings, "AI_REQUEST_TIMEOUT_SECONDS", 8)))
+
+    system_prompt = (
+        "You are the English World Academy Visitor Assistant. "
+        "Answer visitor questions using ONLY the verified public academy information below, "
+        "or give brief, helpful answers to small general questions. "
+        "STRICT RULES: "
+        "1) Never act as an English tutor, never grade quizzes, and never manage student progress. "
+        "2) Never invent fees, timings, addresses, phone numbers, or policies. "
+        "3) If verified information is not present below, advise the visitor to visit /contact. "
+        "4) Reply in plain text only.\n\n"
+        + build_public_context_text(kb)
+    )
+
+    payload = json.dumps({
+        "model": model_name,
+        "stream": False,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_message},
+        ],
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        url=f"{base_url}/api/chat",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+        data = json.loads(raw)
+        if not isinstance(data, dict):
+            return None
+        msg = data.get("message")
+        content = msg.get("content") if isinstance(msg, dict) else data.get("response")
+        if not isinstance(content, str):
+            return None
+        cleaned = "".join(ch for ch in content if ch in ("\n", "\t") or (ord(ch) >= 32 and ord(ch) != 127)).strip()
+        if not cleaned:
+            return None
+        return cleaned[:1500]
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError) as exc:
+        logger.warning("Ollama assistant unavailable (%s)", type(exc).__name__)
+        return None
+
+
 def answer_visitor_question(query: str) -> dict:
     """
     Answer a visitor question deterministically from public-safe academy data.
@@ -100,6 +197,14 @@ def answer_visitor_question(query: str) -> dict:
         }
 
     kb = load_public_knowledge()
+
+    # Optional Phase B local Ollama model (falls back cleanly to Phase A if unavailable)
+    ollama_reply = _query_ollama(text, kb)
+    if ollama_reply:
+        return {
+            "reply": ollama_reply,
+            "source": "ollama",
+        }
 
     # 3. Match published FAQs
     best_faq = None

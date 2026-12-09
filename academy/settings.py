@@ -215,6 +215,10 @@ REST_FRAMEWORK = {
 
 # Optional AI Academy Assistant (disabled by default)
 AI_ASSISTANT_ENABLED = env_bool("AI_ASSISTANT_ENABLED", False)
+AI_OLLAMA_ENABLED = env_bool("AI_OLLAMA_ENABLED", False)
+AI_PROVIDER_URL = os.getenv("AI_PROVIDER_URL", "http://127.0.0.1:11434").strip().rstrip("/")
+AI_MODEL_NAME = os.getenv("AI_MODEL_NAME", "llama3.2:3b").strip()
+AI_REQUEST_TIMEOUT_SECONDS = int(os.getenv("AI_REQUEST_TIMEOUT_SECONDS", "8"))
 
 # Password reset & Email configuration (Module 4)
 PASSWORD_RESET_TIMEOUT = int(os.getenv("DJANGO_PASSWORD_RESET_TIMEOUT", "1800"))
