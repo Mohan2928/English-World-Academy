@@ -261,7 +261,7 @@ export default function AdminGallery() {
                   <h3 className="font-semibold text-white text-sm line-clamp-1" title={item.title}>
                     {item.title}
                   </h3>
-                  <p className="text-[11px] text-gray-500 mt-1">
+                  <p className="text-sm text-gray-500 mt-1">
                     {item.uploaded_at
                       ? new Date(item.uploaded_at).toLocaleDateString("en-IN", {
                           year: "numeric",
@@ -350,7 +350,7 @@ export default function AdminGallery() {
 
               {uploadPreview && (
                 <div className="space-y-1">
-                  <span className="text-[11px] text-gray-400">Preview:</span>
+                  <span className="text-sm text-gray-400">Preview:</span>
                   <div className="max-h-48 overflow-hidden rounded-lg border border-gray-700 bg-gray-900 flex items-center justify-center">
                     <img
                       src={uploadPreview}

@@ -12,7 +12,7 @@ export default function Layout({ children }) {
   return (
     <div className="min-h-screen flex flex-col ewa-main-bg">
       <Navbar onOpenDemo={() => setDemoOpen(true)} />
-      <main className="pt-20 flex-1">{children}</main>
+      <main className="pt-16 flex-1">{children}</main>
       <Footer onOpenDemo={() => setDemoOpen(true)} />
       <WhatsAppButton />
       <AcademyAssistant />

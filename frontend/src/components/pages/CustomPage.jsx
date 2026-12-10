@@ -41,7 +41,7 @@ export default function CustomPage() {
     return (
       <div className="min-h-[55vh] flex items-center justify-center py-16 px-4 bg-slate-50">
         <div className="max-w-lg w-full bg-white rounded-2xl border border-blue-100 shadow-sm p-8 text-center">
-          <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 mb-3">
+          <span className="inline-block px-3 py-1 rounded-full text-sm font-bold bg-blue-50 text-blue-700 mb-3">
             404 • Page Not Found
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
@@ -97,7 +97,7 @@ export default function CustomPage() {
     <div className="bg-slate-50 min-h-[60vh] py-12 px-4 sm:px-6 lg:px-8">
       <article className="max-w-4xl mx-auto bg-white rounded-2xl border border-blue-100 shadow-sm overflow-hidden">
         <header className="bg-gradient-to-r from-blue-900 to-blue-700 px-6 sm:px-10 py-8 text-white">
-          <div className="text-xs font-semibold uppercase tracking-wider text-blue-200 mb-2">
+          <div className="text-sm font-semibold uppercase tracking-wider text-blue-200 mb-2">
             English World Academy • Dharwad
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">

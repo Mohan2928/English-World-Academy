@@ -741,7 +741,7 @@ export default function AdminEnrollments() {
 
               {(selectedAssignStudent || selectedAssignCourse) && (
                 <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-xs space-y-1.5">
-                  <p className="font-bold text-blue-900 uppercase tracking-wider text-[11px]">
+                  <p className="font-bold text-blue-900 uppercase tracking-wider text-sm">
                     Assignment Summary
                   </p>
                   <p className="text-gray-700">

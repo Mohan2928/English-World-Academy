@@ -275,7 +275,7 @@ export default function AdminCourses() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-700/60 pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <span className="px-2.5 py-0.5 rounded text-sm font-semibold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
               Module 4 – CMS
             </span>
           </div>
@@ -440,13 +440,13 @@ export default function AdminCourses() {
                   </div>
                 )}
                 <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-black/70 backdrop-blur-md text-amber-400 border border-amber-500/30">
+                  <span className="px-2 py-0.5 rounded text-sm font-bold uppercase tracking-wider bg-black/70 backdrop-blur-md text-amber-400 border border-amber-500/30">
                     {course.category_label || course.category}
                   </span>
                 </div>
                 <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                    className={`px-2 py-0.5 rounded-full text-sm font-bold uppercase tracking-wider ${
                       course.is_public
                         ? "bg-blue-500/90 text-white"
                         : "bg-slate-700/90 text-slate-200"
@@ -455,7 +455,7 @@ export default function AdminCourses() {
                     {course.is_public ? "Public" : "Internal"}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                    className={`px-2 py-0.5 rounded-full text-sm font-bold uppercase tracking-wider ${
                       course.is_active
                         ? "bg-emerald-500/90 text-white"
                         : "bg-gray-600/90 text-gray-200"
@@ -633,7 +633,7 @@ export default function AdminCourses() {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
-                  Course Fee (₹) <span className="text-amber-400 text-[10px] lowercase">(authorized admin only)</span>
+                  Course Fee (₹) <span className="text-amber-400 text-sm lowercase">(authorized admin only)</span>
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 text-sm">
@@ -649,7 +649,7 @@ export default function AdminCourses() {
                     className="w-full pl-8 pr-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none font-mono"
                   />
                 </div>
-                <p className="text-[11px] text-gray-500 mt-1">
+                <p className="text-sm text-gray-500 mt-1">
                   Fee remains private and strictly hidden from students and public website.
                 </p>
               </div>

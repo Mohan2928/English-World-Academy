@@ -122,7 +122,7 @@ export default function WelcomeEnquiryModal() {
 
         <div className="p-5 sm:p-6">
           <div className="mb-3">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full mb-1.5">
+            <span className="inline-block text-sm font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full mb-1.5">
               Quick Enquiry
             </span>
             <h3 id="welcome-enquiry-title" className="text-lg font-bold text-gray-900">

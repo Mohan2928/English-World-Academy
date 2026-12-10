@@ -67,7 +67,7 @@ export default function AdminLayout() {
               </div>
               <div className="hidden sm:block text-left">
                 <p className="text-xs font-bold text-white leading-tight">{admin?.username}</p>
-                <p className="text-[10px] text-amber-400 leading-tight">
+                <p className="text-sm text-amber-400 leading-tight">
                   {admin?.is_superuser ? "Superuser" : "Staff Admin"}
                 </p>
               </div>
@@ -97,7 +97,7 @@ export default function AdminLayout() {
           }`}
         >
           <div className="p-4 space-y-1">
-            <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+            <p className="px-3 py-2 text-sm font-bold uppercase tracking-wider text-gray-400">
               Navigation
             </p>
             {navItems.map((item) => {
@@ -112,7 +112,7 @@ export default function AdminLayout() {
                       <i className={`bi ${item.icon} text-base`}></i>
                       <span>{item.label}</span>
                     </div>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-700 text-gray-400">
+                    <span className="text-sm px-1.5 py-0.5 rounded bg-gray-700 text-gray-400">
                       {item.module}
                     </span>
                   </div>
@@ -143,8 +143,8 @@ export default function AdminLayout() {
 
           <div className="p-4 border-t border-gray-700 text-xs text-gray-400 space-y-1">
             <p className="font-semibold text-gray-300">English World Academy</p>
-            <p className="text-[11px]">Dharwad, Karnataka</p>
-            <p className="text-[10px] text-gray-500 pt-1">Phase 4 Management Engine</p>
+            <p className="text-sm">Dharwad, Karnataka</p>
+            <p className="text-sm text-gray-500 pt-1">Phase 4 Management Engine</p>
           </div>
         </aside>
 

@@ -221,7 +221,7 @@ export default function AdminReviews() {
                     <i
                       className={`bi ${
                         review.approved ? "bi-check-circle-fill" : "bi-clock-fill"
-                      } text-[10px]`}
+                      } text-sm`}
                     ></i>
                     {review.approved ? "Approved" : "Pending"}
                   </span>
@@ -235,7 +235,7 @@ export default function AdminReviews() {
 
               {/* Footer: Date & Action Controls */}
               <div className="pt-3 border-t border-gray-700/60 flex items-center justify-between gap-2">
-                <span className="text-[11px] text-gray-500">
+                <span className="text-sm text-gray-500">
                   {review.created_at
                     ? new Date(review.created_at).toLocaleDateString("en-IN", {
                         year: "numeric",

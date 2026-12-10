@@ -41,13 +41,13 @@ export default function CourseMaterialsModal({ courseId, courseName, onClose }) 
   const getTypeBadge = (type) => {
     switch (type) {
       case "document":
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-700"><i className="bi bi-file-earmark-pdf mr-1"></i>PDF Notes</span>;
+        return <span className="px-2 py-0.5 rounded text-sm font-bold uppercase tracking-wider bg-red-100 text-red-700"><i className="bi bi-file-earmark-pdf mr-1"></i>PDF Notes</span>;
       case "archive":
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700"><i className="bi bi-file-earmark-zip mr-1"></i>ZIP Bundle</span>;
+        return <span className="px-2 py-0.5 rounded text-sm font-bold uppercase tracking-wider bg-amber-100 text-amber-700"><i className="bi bi-file-earmark-zip mr-1"></i>ZIP Bundle</span>;
       case "video":
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-blue-700"><i className="bi bi-camera-video mr-1"></i>Recorded Video</span>;
+        return <span className="px-2 py-0.5 rounded text-sm font-bold uppercase tracking-wider bg-blue-100 text-blue-700"><i className="bi bi-camera-video mr-1"></i>Recorded Video</span>;
       case "youtube":
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-100 text-rose-700"><i className="bi bi-youtube mr-1"></i>YouTube</span>;
+        return <span className="px-2 py-0.5 rounded text-sm font-bold uppercase tracking-wider bg-rose-100 text-rose-700"><i className="bi bi-youtube mr-1"></i>YouTube</span>;
       default:
         return null;
     }
@@ -60,7 +60,7 @@ export default function CourseMaterialsModal({ courseId, courseName, onClose }) 
         <div className="flex items-center justify-between border-b border-gray-100 pb-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+              <span className="px-2.5 py-0.5 rounded-full text-sm font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
                 Enrolled Access
               </span>
               <span className="text-xs text-gray-500 font-medium">Study Materials & Curriculum</span>
@@ -200,7 +200,7 @@ export default function CourseMaterialsModal({ courseId, courseName, onClose }) 
                         {mat.description}
                       </p>
                     )}
-                    <div className="flex items-center gap-3 text-[11px] text-gray-400">
+                    <div className="flex items-center gap-3 text-sm text-gray-400">
                       {mat.file_size_formatted && (
                         <span><i className="bi bi-hdd mr-1"></i>{mat.file_size_formatted}</span>
                       )}

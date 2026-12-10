@@ -1,7 +1,12 @@
+from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
+
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.db import IntegrityError, connection
 from django.http import JsonResponse
+import logging
+
+logger = logging.getLogger(__name__)
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie, csrf_protect
@@ -9,7 +14,7 @@ from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
+logger = logging.getLogger(__name__)
 
 from .assistant_kb import answer_visitor_question
 from .audit import log_action
@@ -97,6 +102,11 @@ class AcademyAssistantChatAPIView(APIView):
 
     def post(self, request):
         if not getattr(settings, "AI_ASSISTANT_ENABLED", False):
+            logger.warning(
+                "Academy Assistant returned 503: AI_ASSISTANT_ENABLED=%s (settings value: %r)",
+                getattr(settings, "AI_ASSISTANT_ENABLED", "NOT SET"),
+                settings.AI_ASSISTANT_ENABLED if hasattr(settings, "AI_ASSISTANT_ENABLED") else "MISSING",
+            )
             return Response(
                 {
                     "enabled": False,

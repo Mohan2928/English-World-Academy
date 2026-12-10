@@ -47,3 +47,4 @@ test.describe("Security Safeguards", () => {
     expect(contentType).not.toContain("application/octet-stream");
   });
 });
+

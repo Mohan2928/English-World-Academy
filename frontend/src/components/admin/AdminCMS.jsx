@@ -218,7 +218,7 @@ export default function AdminCMS() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-gray-300">
-              <thead className="bg-gray-900/60 text-gray-400 uppercase text-[10px] tracking-wider border-b border-gray-700">
+              <thead className="bg-gray-900/60 text-gray-400 uppercase text-sm tracking-wider border-b border-gray-700">
                 <tr>
                   <th className="py-3 px-4">Title / Item</th>
                   <th className="py-3 px-4">Details</th>
@@ -241,7 +241,7 @@ export default function AdminCMS() {
                     <td className="py-3.5 px-4">
                       <button
                         onClick={() => handleTogglePublish(item)}
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider cursor-pointer transition ${
+                        className={`px-2 py-0.5 rounded text-sm font-bold uppercase tracking-wider cursor-pointer transition ${
                           item.is_published
                             ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
                             : "bg-gray-700 text-gray-400 border border-gray-600"

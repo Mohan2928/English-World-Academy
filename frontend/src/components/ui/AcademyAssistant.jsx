@@ -74,10 +74,14 @@ export default function AcademyAssistant() {
         },
       ]);
     } catch (err) {
+      console.error("Academy Assistant request failed:", err);
       const status = err?.status;
       let fallbackText =
         "The Academy Assistant is temporarily unavailable right now. Please visit our Contact page to reach our team directly.";
-      if (status === 429) {
+      if (status === 503) {
+        fallbackText =
+          "The Academy Assistant is currently disabled. Please visit our Contact page to reach our team directly.";
+      } else if (status === 429) {
         fallbackText =
           "You have reached the message limit for now. Please try again later or visit our Contact page.";
       } else if (status === 400 && err?.message) {
@@ -127,7 +131,7 @@ export default function AcademyAssistant() {
               <h2 className="text-sm font-bold text-white m-0 leading-tight">
                 Academy Assistant
               </h2>
-              <p className="text-[11px] text-blue-100 m-0">
+              <p className="text-sm text-blue-100 m-0">
                 Courses, FAQs &amp; Visitor Support
               </p>
             </div>
@@ -222,7 +226,7 @@ export default function AcademyAssistant() {
                 {loading ? "..." : "Send"}
               </button>
             </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <div className="flex items-center justify-between text-sm text-slate-400">
               <span>Plain-text visitor support</span>
               <span>{input.length}/{MAX_LENGTH}</span>
             </div>

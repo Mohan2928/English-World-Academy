@@ -294,11 +294,11 @@ export default function AdminDashboard({ onNavigateTab }) {
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-white">{enq.full_name}</span>
                         {isDemo && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-400 uppercase">
+                          <span className="px-1.5 py-0.5 rounded text-sm font-bold bg-sky-500/20 text-sky-400 uppercase">
                             Demo Request
                           </span>
                         )}
-                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                        <span className={`px-1.5 py-0.5 rounded text-sm font-bold uppercase ${
                           enq.status === "resolved"
                             ? "bg-emerald-500/20 text-emerald-400"
                             : enq.status === "in_progress"
@@ -315,7 +315,7 @@ export default function AdminDashboard({ onNavigateTab }) {
                       </span>
                     </div>
                     <p className="text-xs text-gray-400 line-clamp-1 truncate">{enq.message}</p>
-                    <p className="text-[11px] text-gray-500 mt-1">
+                    <p className="text-sm text-gray-500 mt-1">
                       📞 {enq.phone} • ✉️ {enq.email}
                     </p>
                   </div>

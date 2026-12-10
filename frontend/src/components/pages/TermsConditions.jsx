@@ -7,7 +7,7 @@ export default function TermsConditions() {
     <div className="bg-gray-50 py-12">
       <div className={container + " max-w-4xl"}>
         {/* Breadcrumb */}
-        <nav className="mb-6 text-xs text-gray-500 flex items-center gap-2" aria-label="Breadcrumb">
+        <nav className="mb-6 text-sm text-gray-500 flex items-center gap-2" aria-label="Breadcrumb">
           <Link to="/" className="hover:text-blue-600 transition">Home</Link>
           <span>/</span>
           <span className="text-gray-800 font-medium">Terms & Conditions</span>
@@ -15,7 +15,7 @@ export default function TermsConditions() {
 
         {/* Header Banner */}
         <div className="bg-white rounded-2xl p-8 sm:p-10 shadow-sm border border-gray-100 mb-8">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-amber-50 text-amber-800 mb-3">
             <i className="bi bi-file-earmark-text"></i> Institutional Terms of Service
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
@@ -34,7 +34,7 @@ export default function TermsConditions() {
           {/* Section 1 */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-bold">1</span>
+              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-sm font-bold">1</span>
               Website Usage & Permitted Activities
             </h2>
             <p className="mb-3">
@@ -50,7 +50,7 @@ export default function TermsConditions() {
           {/* Section 2 */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-bold">2</span>
+              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-sm font-bold">2</span>
               Student Accounts & Credential Security
             </h2>
             <p className="mb-3">
@@ -72,7 +72,7 @@ export default function TermsConditions() {
           {/* Section 3 */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-bold">3</span>
+              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-sm font-bold">3</span>
               Offline Admissions & Course Fee Policy
             </h2>
             <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl text-blue-900 font-medium mb-3">
@@ -95,7 +95,7 @@ export default function TermsConditions() {
           {/* Section 4 */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-bold">4</span>
+              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-sm font-bold">4</span>
               Course Material Usage & Intellectual Property
             </h2>
             <p className="mb-3">
@@ -117,7 +117,7 @@ export default function TermsConditions() {
           {/* Section 5 */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-bold">5</span>
+              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-sm font-bold">5</span>
               Student Code of Conduct & Review Moderation
             </h2>
             <p className="mb-3">
@@ -133,13 +133,13 @@ export default function TermsConditions() {
           {/* Section 6 */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-bold">6</span>
+              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-sm font-bold">6</span>
               Governing Law & Institutional Contact
             </h2>
             <p className="mb-3">
               These Terms & Conditions are governed by and construed in accordance with the laws of the State of Karnataka and the Republic of India. Any disputes arising in connection with academy services shall be subject to the exclusive jurisdiction of the competent courts in Dharwad, Karnataka.
             </p>
-            <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 text-xs sm:text-sm text-gray-700 space-y-1">
+            <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 text-sm sm:text-sm text-gray-700 space-y-1">
               <p className="font-bold text-gray-900">English World Academy</p>
               <p>#66 Srinivas Nilaya, Lingyat Bhavan, Near Kadamba PG, 2nd Cross, Jay Nagar, Dharwad - 580001, Karnataka, India</p>
               <p>Phone: <a href="tel:+919606612772" className="text-blue-600 hover:underline">+91 96066 12772</a></p>

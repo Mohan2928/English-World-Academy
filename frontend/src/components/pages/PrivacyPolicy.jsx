@@ -7,7 +7,7 @@ export default function PrivacyPolicy() {
     <div className="bg-gray-50 py-12">
       <div className={container + " max-w-4xl"}>
         {/* Breadcrumb */}
-        <nav className="mb-6 text-xs text-gray-500 flex items-center gap-2" aria-label="Breadcrumb">
+        <nav className="mb-6 text-sm text-gray-500 flex items-center gap-2" aria-label="Breadcrumb">
           <Link to="/" className="hover:text-blue-600 transition">Home</Link>
           <span>/</span>
           <span className="text-gray-800 font-medium">Privacy Policy</span>
@@ -15,7 +15,7 @@ export default function PrivacyPolicy() {
 
         {/* Header Banner */}
         <div className="bg-white rounded-2xl p-8 sm:p-10 shadow-sm border border-gray-100 mb-8">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-blue-50 text-blue-700 mb-3">
             <i className="bi bi-shield-check"></i> Institutional Privacy Notice
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
@@ -34,7 +34,7 @@ export default function PrivacyPolicy() {
           {/* Section 1 */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">1</span>
+              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-bold">1</span>
               Personal Information We Collect
             </h2>
             <p className="mb-3">
@@ -62,7 +62,7 @@ export default function PrivacyPolicy() {
           {/* Section 2 */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">2</span>
+              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-bold">2</span>
               How We Use Your Information
             </h2>
             <p className="mb-3">
@@ -80,7 +80,7 @@ export default function PrivacyPolicy() {
           {/* Section 3 */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">3</span>
+              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-bold">3</span>
               Information Storage and Security
             </h2>
             <p className="mb-3">
@@ -105,7 +105,7 @@ export default function PrivacyPolicy() {
           {/* Section 4 */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">4</span>
+              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-bold">4</span>
               Third-Party Sharing & Data Selling Policy
             </h2>
             <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900 font-medium mb-3">
@@ -120,7 +120,7 @@ export default function PrivacyPolicy() {
           {/* Section 5 */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">5</span>
+              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-bold">5</span>
               Student Data Rights & Access
             </h2>
             <p className="mb-3">
@@ -136,13 +136,13 @@ export default function PrivacyPolicy() {
           {/* Section 6 */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">6</span>
+              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-bold">6</span>
               Contact Information
             </h2>
             <p className="mb-3">
               If you have questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact our administration:
             </p>
-            <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 text-xs sm:text-sm text-gray-700 space-y-1">
+            <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 text-sm sm:text-sm text-gray-700 space-y-1">
               <p className="font-bold text-gray-900">English World Academy</p>
               <p>#66 Srinivas Nilaya, Lingyat Bhavan, Near Kadamba PG, 2nd Cross, Jay Nagar, Dharwad - 580001, Karnataka, India</p>
               <p>Phone: <a href="tel:+919606612772" className="text-blue-600 hover:underline">+91 96066 12772</a></p>

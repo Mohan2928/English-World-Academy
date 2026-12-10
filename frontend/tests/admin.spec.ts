@@ -84,3 +84,4 @@ test.describe("Admin Portal (Authenticated)", () => {
     await expect(page.getByText(/Gallery Management/i)).toBeVisible();
   });
 });
+

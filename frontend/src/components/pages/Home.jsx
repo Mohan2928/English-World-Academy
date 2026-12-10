@@ -264,7 +264,7 @@ export default function Home() {
   return (
     <div className="ewa-home bg-white text-slate-800">
       {/* 1. Hero Section */}
-      <section id="home" className="ewa-hero" aria-label="Academy introduction">
+      <section id="home" className="ewa-hero" aria-label="Academy introduction" style={{ minHeight: "480px", height: "70vh" }}>
         <img
           className="ewa-hero-image"
           src={currentSlide.image}
@@ -410,7 +410,7 @@ export default function Home() {
                     />
                   </div>
                   <div className="p-6 flex flex-col flex-1">
-                    <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold bg-amber-50 border border-amber-200 text-amber-800 mb-3">
+                    <span className="inline-block self-start px-3 py-1 rounded-full text-sm font-bold bg-amber-50 border border-amber-200 text-amber-800 mb-3">
                       {course.category_label || "Specialized Program"}
                     </span>
                     <h3 className="text-xl font-bold text-slate-900 mb-2 leading-snug">
@@ -429,7 +429,7 @@ export default function Home() {
 
                     {courseTopics.length > 0 && (
                       <div className="mt-auto pt-4 border-t border-slate-100">
-                        <span className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                        <span className="block text-sm font-bold uppercase tracking-wider text-slate-500 mb-2">
                           Key Topics
                         </span>
                         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm text-slate-700">
@@ -524,7 +524,7 @@ export default function Home() {
                     <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-900 text-white font-extrabold text-base ring-4 ring-amber-200/80 shadow-sm relative z-10">
                       {item.step}
                     </span>
-                    <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
+                    <span className="text-sm font-bold uppercase tracking-wider text-blue-700">
                       Step {item.step}
                     </span>
                   </div>
@@ -547,20 +547,20 @@ export default function Home() {
           />
           <div className="flex flex-wrap justify-center gap-6">
             {galleryImages.map((img) => (
-              <button
-                key={img.id || img.src}
-                type="button"
-                onClick={() => setLightboxImage(img)}
-                className="group w-full sm:w-72 md:w-80 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-blue-100 bg-white transition cursor-pointer text-left"
-              >
-                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                  <img
-                    src={img.src}
-                    alt={img.alt}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-              </button>
+<button
+  key={img.id || img.src}
+  type="button"
+  onClick={() => setLightboxImage(img)}
+  className="group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-blue-100 bg-white transition cursor-pointer text-left"
+>
+  <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
+    <img
+      src={img.src}
+      alt={img.alt}
+      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+    />
+  </div>
+</button>
             ))}
           </div>
           <div className="mt-10 text-center">
@@ -638,7 +638,7 @@ export default function Home() {
                     </span>
                     <div>
                       <strong className="block text-slate-900 text-base">{item.name}</strong>
-                      <small className="text-emerald-700 font-medium text-xs">
+                      <small className="text-emerald-700 font-medium text-sm">
                         Approved Student Review
                       </small>
                     </div>
@@ -738,11 +738,11 @@ export default function Home() {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+                      <span className="inline-block px-2.5 py-1 rounded-full text-sm font-bold bg-blue-100 text-blue-800">
                         {notice.badge_label || "Notice"}
                       </span>
                       {notice.published_date && (
-                        <time className="text-xs text-slate-500 font-medium">
+                        <time className="text-sm text-slate-500 font-medium">
                           {notice.published_date}
                         </time>
                       )}

@@ -311,7 +311,7 @@ export default function AdminEnquiries() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm text-gray-300">
-              <thead className="bg-gray-900/80 text-gray-400 uppercase text-[11px] font-bold tracking-wider border-b border-gray-700">
+              <thead className="bg-gray-900/80 text-gray-400 uppercase text-sm font-bold tracking-wider border-b border-gray-700">
                 <tr>
                   <th className="px-5 py-3.5">Prospect</th>
                   <th className="px-5 py-3.5">Contact Details</th>
@@ -327,7 +327,7 @@ export default function AdminEnquiries() {
                     <td className="px-5 py-4 whitespace-nowrap">
                       <div className="font-bold text-white text-sm">{enq.full_name}</div>
                       {enq.admin_notes && (
-                        <div className="text-[11px] text-amber-400/90 flex items-center gap-1 mt-0.5" title={enq.admin_notes}>
+                        <div className="text-sm text-amber-400/90 flex items-center gap-1 mt-0.5" title={enq.admin_notes}>
                           <i className="bi bi-sticky-fill"></i> Has admin notes
                         </div>
                       )}
@@ -340,7 +340,7 @@ export default function AdminEnquiries() {
                             className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 hover:text-sky-300 font-medium transition cursor-pointer"
                             title={`Call ${enq.phone}`}
                           >
-                            <i className="bi bi-telephone-fill text-[11px]"></i>
+                            <i className="bi bi-telephone-fill text-sm"></i>
                             <span className="hover:underline">{enq.phone}</span>
                           </a>
                         </div>
@@ -350,7 +350,7 @@ export default function AdminEnquiries() {
                             className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-gray-700/50 hover:bg-gray-700 text-gray-300 hover:text-white font-normal transition cursor-pointer"
                             title={`Email ${enq.email}`}
                           >
-                            <i className="bi bi-envelope-fill text-[11px] text-gray-400"></i>
+                            <i className="bi bi-envelope-fill text-sm text-gray-400"></i>
                             <span className="hover:underline truncate max-w-[180px] sm:max-w-none">{enq.email}</span>
                           </a>
                         </div>
@@ -360,7 +360,7 @@ export default function AdminEnquiries() {
                       <div className="space-y-1 max-w-md">
                         {enq.is_demo ? (
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30 uppercase tracking-wide">
+                            <span className="px-2 py-0.5 rounded text-sm font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30 uppercase tracking-wide">
                               <i className="bi bi-calendar-check me-1"></i> Demo Request
                             </span>
                             {enq.demo_course && (
@@ -369,13 +369,13 @@ export default function AdminEnquiries() {
                               </span>
                             )}
                             {enq.demo_batch && (
-                              <span className="text-[11px] text-gray-400">
+                              <span className="text-sm text-gray-400">
                                 • {enq.demo_batch}
                               </span>
                             )}
                           </div>
                         ) : (
-                          <span className="text-[11px] font-medium text-gray-400">
+                          <span className="text-sm font-medium text-gray-400">
                             General Contact
                           </span>
                         )}
@@ -389,7 +389,7 @@ export default function AdminEnquiries() {
                     </td>
                     <td className="px-5 py-4 whitespace-nowrap text-xs text-gray-400">
                       <div>{new Date(enq.created_at).toLocaleDateString()}</div>
-                      <div className="text-[10px] text-gray-500">
+                      <div className="text-sm text-gray-500">
                         {new Date(enq.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </div>
                     </td>
@@ -464,7 +464,7 @@ export default function AdminEnquiries() {
                   <h3 className="text-lg font-bold text-white flex items-center gap-2">
                     {selectedEnquiry.full_name}
                     {selectedEnquiry.is_demo && (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30 uppercase">
+                      <span className="px-2 py-0.5 rounded text-sm font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30 uppercase">
                         Demo Request
                       </span>
                     )}
@@ -487,7 +487,7 @@ export default function AdminEnquiries() {
               {/* Quick Contact Bar */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-gray-800/80 rounded-xl border border-gray-700/80">
                 <div>
-                  <span className="text-[11px] uppercase font-bold text-gray-400 tracking-wider block mb-1">
+                  <span className="text-sm uppercase font-bold text-gray-400 tracking-wider block mb-1">
                     Phone / WhatsApp
                   </span>
                   <a
@@ -499,7 +499,7 @@ export default function AdminEnquiries() {
                   </a>
                 </div>
                 <div>
-                  <span className="text-[11px] uppercase font-bold text-gray-400 tracking-wider block mb-1">
+                  <span className="text-sm uppercase font-bold text-gray-400 tracking-wider block mb-1">
                     Email Address
                   </span>
                   <a
@@ -557,7 +557,7 @@ export default function AdminEnquiries() {
                     Enquiry Follow-Up Status
                   </label>
                   {selectedEnquiry.resolved_at && (
-                    <span className="text-[11px] text-emerald-400 font-medium">
+                    <span className="text-sm text-emerald-400 font-medium">
                       ✓ Resolved on {new Date(selectedEnquiry.resolved_at).toLocaleString()}
                     </span>
                   )}
@@ -590,7 +590,7 @@ export default function AdminEnquiries() {
                   <label className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                     <i className="bi bi-journal-text"></i> Internal Administrative Notes
                   </label>
-                  <span className="text-[11px] text-gray-500">Visible only to academy staff</span>
+                  <span className="text-sm text-gray-500">Visible only to academy staff</span>
                 </div>
                 <textarea
                   rows={4}

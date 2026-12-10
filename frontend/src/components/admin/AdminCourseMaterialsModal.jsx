@@ -290,13 +290,13 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
   const getTypeBadge = (type) => {
     switch (type) {
       case "document":
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-500/10 text-red-400 border border-red-500/20"><i className="bi bi-file-earmark-pdf mr-1"></i>PDF Notes</span>;
+        return <span className="px-2 py-0.5 rounded text-sm font-bold uppercase tracking-wider bg-red-500/10 text-red-400 border border-red-500/20"><i className="bi bi-file-earmark-pdf mr-1"></i>PDF Notes</span>;
       case "archive":
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20"><i className="bi bi-file-earmark-zip mr-1"></i>ZIP Bundle</span>;
+        return <span className="px-2 py-0.5 rounded text-sm font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20"><i className="bi bi-file-earmark-zip mr-1"></i>ZIP Bundle</span>;
       case "video":
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-500/10 text-blue-400 border border-blue-500/20"><i className="bi bi-camera-video mr-1"></i>MP4/WebM</span>;
+        return <span className="px-2 py-0.5 rounded text-sm font-bold uppercase tracking-wider bg-blue-500/10 text-blue-400 border border-blue-500/20"><i className="bi bi-camera-video mr-1"></i>MP4/WebM</span>;
       case "youtube":
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-500/10 text-rose-400 border border-rose-500/20"><i className="bi bi-youtube mr-1"></i>YouTube</span>;
+        return <span className="px-2 py-0.5 rounded text-sm font-bold uppercase tracking-wider bg-rose-500/10 text-rose-400 border border-rose-500/20"><i className="bi bi-youtube mr-1"></i>YouTube</span>;
       default:
         return null;
     }
@@ -309,7 +309,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
         <div className="flex items-center justify-between border-b border-gray-700 pb-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <span className="px-2 py-0.5 rounded text-sm font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
                 Course Materials
               </span>
               <span className="text-xs text-gray-400">{course?.category_label || course?.category}</span>
@@ -350,7 +350,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
               <button
                 key={tab}
                 onClick={() => setActiveFilter(tab)}
-                className={`px-3 py-1.5 rounded-lg font-semibold uppercase tracking-wider transition cursor-pointer whitespace-nowrap text-[11px] ${
+                className={`px-3 py-1.5 rounded-lg font-semibold uppercase tracking-wider transition cursor-pointer whitespace-nowrap text-sm ${
                   activeFilter === tab
                     ? "bg-amber-500 text-gray-950 shadow"
                     : "bg-gray-900 text-gray-400 hover:text-white"
@@ -381,7 +381,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
                 <i className="bi bi-cloud-arrow-up text-amber-400"></i>
                 Upload Resource or Add YouTube Video
               </h4>
-              <span className="text-[11px] text-gray-400">
+              <span className="text-sm text-gray-400">
                 Protected storage with student access gating
               </span>
             </div>
@@ -455,7 +455,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
                     placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
                     className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
                   />
-                  <p className="text-[11px] text-gray-400 mt-1">
+                  <p className="text-sm text-gray-400 mt-1">
                     Accepts standard, unlisted, or short YouTube video URLs.
                   </p>
                 </div>
@@ -471,7 +471,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
                     onChange={handleFileChange}
                     className="w-full text-xs text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-700 file:text-gray-200 hover:file:bg-gray-600 cursor-pointer"
                   />
-                  <p className="text-[11px] text-gray-500 mt-1">
+                  <p className="text-sm text-gray-500 mt-1">
                     {formData.material_type === "document" && "Only .pdf files up to 25 MB."}
                     {formData.material_type === "archive" && "Only .zip bundles up to 50 MB."}
                     {formData.material_type === "video" && "Only .mp4 or .webm lesson recordings up to 100 MB."}
@@ -587,7 +587,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
                         {mat.description}
                       </p>
                     )}
-                    <div className="flex items-center gap-3 text-[11px] text-gray-500">
+                    <div className="flex items-center gap-3 text-sm text-gray-500">
                       {mat.file_size_formatted && (
                         <span><i className="bi bi-hdd mr-1"></i>{mat.file_size_formatted}</span>
                       )}
@@ -740,7 +740,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
                       onChange={(e) => setReplaceFile(e.target.files?.[0] || null)}
                       className="w-full text-xs text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-700 file:text-gray-200 hover:file:bg-gray-600 cursor-pointer"
                     />
-                    <p className="text-[11px] text-gray-400 mt-1">
+                    <p className="text-sm text-gray-400 mt-1">
                       Current file: {editingMaterial.file_name || "None"}. Select a new file only if replacing.
                     </p>
                   </div>

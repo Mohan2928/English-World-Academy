@@ -296,7 +296,7 @@ export default function AdminReports() {
             <div className="bg-gray-800 border border-gray-700 p-5 rounded-2xl shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Students</span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-900/50 text-blue-300 border border-blue-700">
+                <span className="px-2 py-0.5 rounded text-sm font-bold bg-blue-900/50 text-blue-300 border border-blue-700">
                   {overviewData.students?.active || 0} Active
                 </span>
               </div>
@@ -309,7 +309,7 @@ export default function AdminReports() {
             <div className="bg-gray-800 border border-gray-700 p-5 rounded-2xl shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Enrollments</span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-900/50 text-emerald-300 border border-emerald-700">
+                <span className="px-2 py-0.5 rounded text-sm font-bold bg-emerald-900/50 text-emerald-300 border border-emerald-700">
                   {overviewData.courses?.approved_enrollments || 0} Approved
                 </span>
               </div>
@@ -322,7 +322,7 @@ export default function AdminReports() {
             <div className="bg-gray-800 border border-gray-700 p-5 rounded-2xl shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Learning Pass Rate</span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-900/50 text-purple-300 border border-purple-700">
+                <span className="px-2 py-0.5 rounded text-sm font-bold bg-purple-900/50 text-purple-300 border border-purple-700">
                   {overviewData.learning?.quizzes_passed || 0} Cleared
                 </span>
               </div>
@@ -397,35 +397,35 @@ export default function AdminReports() {
 
               <div className="grid grid-cols-2 gap-4 pt-1">
                 <div className="p-4 bg-gray-900 border border-gray-700 rounded-xl">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-blue-400">Grammar</p>
+                  <p className="text-sm font-bold uppercase tracking-wider text-blue-400">Grammar</p>
                   <p className="text-2xl font-bold text-white mt-1">
                     {overviewData.learning?.grammar_completions || 0}
                   </p>
-                  <p className="text-[10px] text-gray-400">lessons completed</p>
+                  <p className="text-sm text-gray-400">lessons completed</p>
                 </div>
 
                 <div className="p-4 bg-gray-900 border border-gray-700 rounded-xl">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Vocabulary</p>
+                  <p className="text-sm font-bold uppercase tracking-wider text-emerald-400">Vocabulary</p>
                   <p className="text-2xl font-bold text-white mt-1">
                     {overviewData.learning?.vocabulary_mastered || 0}
                   </p>
-                  <p className="text-[10px] text-gray-400">words mastered</p>
+                  <p className="text-sm text-gray-400">words mastered</p>
                 </div>
 
                 <div className="p-4 bg-gray-900 border border-gray-700 rounded-xl">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-amber-400">Reading</p>
+                  <p className="text-sm font-bold uppercase tracking-wider text-amber-400">Reading</p>
                   <p className="text-2xl font-bold text-white mt-1">
                     {overviewData.learning?.reading_completions || 0}
                   </p>
-                  <p className="text-[10px] text-gray-400">passages solved</p>
+                  <p className="text-sm text-gray-400">passages solved</p>
                 </div>
 
                 <div className="p-4 bg-gray-900 border border-gray-700 rounded-xl">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-purple-400">Listening</p>
+                  <p className="text-sm font-bold uppercase tracking-wider text-purple-400">Listening</p>
                   <p className="text-2xl font-bold text-white mt-1">
                     {overviewData.learning?.listening_completions || 0}
                   </p>
-                  <p className="text-[10px] text-gray-400">audios practiced</p>
+                  <p className="text-sm text-gray-400">audios practiced</p>
                 </div>
               </div>
 
@@ -504,7 +504,7 @@ export default function AdminReports() {
                     <tr key={s.id} className="hover:bg-gray-750">
                       <td className="py-3 px-4">
                         <p className="font-bold text-white">{s.full_name}</p>
-                        <p className="text-[11px] text-gray-400">ID #{s.id}</p>
+                        <p className="text-sm text-gray-400">ID #{s.id}</p>
                       </td>
                       <td className="py-3 px-4">
                         <p>{s.email}</p>
@@ -512,7 +512,7 @@ export default function AdminReports() {
                       </td>
                       <td className="py-3 px-4">
                         <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-sm font-bold ${
                             s.is_active
                               ? "bg-emerald-900/50 text-emerald-300 border border-emerald-700"
                               : "bg-red-900/50 text-red-300 border border-red-700"
@@ -525,7 +525,7 @@ export default function AdminReports() {
                         {s.approved_courses && s.approved_courses.length > 0 ? (
                           <div className="flex flex-wrap gap-1">
                             {s.approved_courses.map((ac, idx) => (
-                              <span key={idx} className="px-2 py-0.5 bg-blue-900/40 text-blue-300 rounded text-[10px] border border-blue-700">
+                              <span key={idx} className="px-2 py-0.5 bg-blue-900/40 text-blue-300 rounded text-sm border border-blue-700">
                                 {ac}
                               </span>
                             ))}
@@ -538,7 +538,7 @@ export default function AdminReports() {
                         {s.pending_courses && s.pending_courses.length > 0 ? (
                           <div className="flex flex-wrap gap-1">
                             {s.pending_courses.map((pc, idx) => (
-                              <span key={idx} className="px-2 py-0.5 bg-amber-900/40 text-amber-300 rounded text-[10px] border border-amber-700">
+                              <span key={idx} className="px-2 py-0.5 bg-amber-900/40 text-amber-300 rounded text-sm border border-amber-700">
                                 {pc}
                               </span>
                             ))}
@@ -576,7 +576,7 @@ export default function AdminReports() {
             <div className="bg-gray-800 border border-gray-700 p-4 rounded-xl text-center">
               <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Total Courses</p>
               <p className="text-2xl font-bold text-white mt-1">{coursesData.summary?.total_courses || 0}</p>
-              <p className="text-[10px] text-emerald-400">{coursesData.summary?.active_courses || 0} active</p>
+              <p className="text-sm text-emerald-400">{coursesData.summary?.active_courses || 0} active</p>
             </div>
             <div className="bg-gray-800 border border-gray-700 p-4 rounded-xl text-center">
               <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Total Enrollments</p>
@@ -628,7 +628,7 @@ export default function AdminReports() {
                       </td>
                       <td className="py-3 px-4">
                         <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-sm font-bold ${
                             c.is_active
                               ? "bg-emerald-900/50 text-emerald-300 border border-emerald-700"
                               : "bg-gray-700 text-gray-400"
@@ -692,12 +692,12 @@ export default function AdminReports() {
                     <tr key={enr.id} className="hover:bg-gray-750">
                       <td className="py-3 px-4">
                         <div className="font-bold text-white">{enr.student_name}</div>
-                        <div className="text-[11px] text-gray-400">{enr.student_email}</div>
+                        <div className="text-sm text-gray-400">{enr.student_email}</div>
                       </td>
                       <td className="py-3 px-4 font-medium text-gray-200">{enr.course_name}</td>
                       <td className="py-3 px-4">
                         <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ${
+                          className={`px-2 py-0.5 rounded text-sm font-bold uppercase ${
                             enr.status === "approved"
                               ? "bg-emerald-900/50 text-emerald-300 border border-emerald-700"
                               : enr.status === "pending"
@@ -788,14 +788,14 @@ export default function AdminReports() {
                   {learningData.quiz_performance?.map((qp) => (
                     <tr key={qp.quiz_id} className="hover:bg-gray-750">
                       <td className="py-3 px-4 font-bold text-white">{qp.title}</td>
-                      <td className="py-3 px-4 uppercase text-[11px] font-bold text-gray-400">{qp.difficulty}</td>
+                      <td className="py-3 px-4 uppercase text-sm font-bold text-gray-400">{qp.difficulty}</td>
                       <td className="py-3 px-4">{qp.pass_percentage}%</td>
                       <td className="py-3 px-4 text-center font-bold text-white">{qp.total_attempts}</td>
                       <td className="py-3 px-4 text-center text-emerald-400 font-bold">{qp.passed_attempts}</td>
                       <td className="py-3 px-4 text-center text-red-400 font-bold">{qp.failed_attempts}</td>
                       <td className="py-3 px-4 text-center">
                         <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-sm font-bold ${
                             qp.pass_rate >= 70
                               ? "bg-emerald-900/50 text-emerald-300"
                               : "bg-amber-900/50 text-amber-300"
@@ -845,7 +845,7 @@ export default function AdminReports() {
                     <tr key={att.id} className="hover:bg-gray-750">
                       <td className="py-3 px-4">
                         <p className="font-bold text-white">{att.student_name}</p>
-                        <p className="text-[11px] text-gray-400">{att.student_email}</p>
+                        <p className="text-sm text-gray-400">{att.student_email}</p>
                       </td>
                       <td className="py-3 px-4">{att.quiz_title}</td>
                       <td className="py-3 px-4 font-mono font-bold">
@@ -854,7 +854,7 @@ export default function AdminReports() {
                       <td className="py-3 px-4 font-bold">{att.percentage}%</td>
                       <td className="py-3 px-4">
                         <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-sm font-bold ${
                             att.passed
                               ? "bg-emerald-900/50 text-emerald-300 border border-emerald-700"
                               : "bg-red-900/50 text-red-300 border border-red-700"
@@ -902,25 +902,25 @@ export default function AdminReports() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3 bg-gray-900 border border-gray-700 rounded-xl text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-blue-400">New</p>
+                  <p className="text-sm font-bold uppercase tracking-wider text-blue-400">New</p>
                   <p className="text-xl font-bold text-white mt-0.5">
                     {enquiriesReviewsData.enquiries?.new || 0}
                   </p>
                 </div>
                 <div className="p-3 bg-gray-900 border border-gray-700 rounded-xl text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-amber-400">In Progress</p>
+                  <p className="text-sm font-bold uppercase tracking-wider text-amber-400">In Progress</p>
                   <p className="text-xl font-bold text-white mt-0.5">
                     {enquiriesReviewsData.enquiries?.in_progress || 0}
                   </p>
                 </div>
                 <div className="p-3 bg-gray-900 border border-gray-700 rounded-xl text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Resolved</p>
+                  <p className="text-sm font-bold uppercase tracking-wider text-emerald-400">Resolved</p>
                   <p className="text-xl font-bold text-white mt-0.5">
                     {enquiriesReviewsData.enquiries?.resolved || 0}
                   </p>
                 </div>
                 <div className="p-3 bg-gray-900 border border-gray-700 rounded-xl text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Archived</p>
+                  <p className="text-sm font-bold uppercase tracking-wider text-gray-400">Archived</p>
                   <p className="text-xl font-bold text-white mt-0.5">
                     {enquiriesReviewsData.enquiries?.archived || 0}
                   </p>
@@ -949,7 +949,7 @@ export default function AdminReports() {
                     <p className="text-xl font-extrabold text-amber-400 flex items-center gap-1">
                       <i className="bi bi-star-fill text-base"></i> {enquiriesReviewsData.reviews?.average_rating || 0}
                     </p>
-                    <p className="text-[10px] text-gray-400">Avg Rating</p>
+                    <p className="text-sm text-gray-400">Avg Rating</p>
                   </div>
                   {renderExportButtons("reviews", { status: reviewStatus })}
                 </div>
@@ -1019,11 +1019,11 @@ export default function AdminReports() {
                     <tr key={item.id} className="hover:bg-gray-750">
                       <td className="py-3 px-4">
                         <div className="font-bold text-white">{item.full_name}</div>
-                        <div className="text-[11px] text-gray-400">{item.email} {item.phone ? `• ${item.phone}` : ""}</div>
+                        <div className="text-sm text-gray-400">{item.email} {item.phone ? `• ${item.phone}` : ""}</div>
                       </td>
                       <td className="py-3 px-4 max-w-xs truncate">{item.message}</td>
                       <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase bg-blue-900/50 text-blue-300 border border-blue-700">
+                        <span className="px-2 py-0.5 rounded text-sm font-bold uppercase bg-blue-900/50 text-blue-300 border border-blue-700">
                           {item.status.replace("_", " ")}
                         </span>
                       </td>
@@ -1079,7 +1079,7 @@ export default function AdminReports() {
                       <td className="py-3 px-4 text-amber-400 font-bold">{rev.rating}/5</td>
                       <td className="py-3 px-4">
                         <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-sm font-bold ${
                             rev.approved
                               ? "bg-emerald-900/50 text-emerald-300 border border-emerald-700"
                               : "bg-amber-900/50 text-amber-300 border border-amber-700"
