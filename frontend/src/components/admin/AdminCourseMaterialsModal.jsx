@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { resolveApiUrl } from "../../services/apiClient";
 
 function getCookie(name) {
   const prefix = `${name}=`;
@@ -11,7 +12,7 @@ function getCookie(name) {
 
 async function getCsrfToken() {
   try {
-    const res = await fetch("/api/csrf/", { credentials: "include" });
+    const res = await fetch(resolveApiUrl("/api/csrf/"), { credentials: "include" });
     if (res.ok) {
       const data = await res.json().catch(() => ({}));
       if (data.csrfToken) return data.csrfToken;
@@ -65,7 +66,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/admin/courses/${course.id}/materials/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/courses/${course.id}/materials/`), {
         credentials: "include",
       });
       if (!res.ok) {
@@ -132,7 +133,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
         body.append("file", selectedFile);
       }
 
-      const res = await fetch(`/api/admin/courses/${course.id}/materials/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/courses/${course.id}/materials/`), {
         method: "POST",
         credentials: "include",
         headers: {
@@ -214,7 +215,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
         }
       }
 
-      const res = await fetch(`/api/admin/materials/${editingMaterial.id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/materials/${editingMaterial.id}/`), {
         method: "PATCH",
         credentials: "include",
         headers: {
@@ -253,7 +254,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
 
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch(`/api/admin/materials/${mat.id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/materials/${mat.id}/`), {
         method: "DELETE",
         credentials: "include",
         headers: {

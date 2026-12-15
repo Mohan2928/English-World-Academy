@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 
-from website.assistant_kb import load_public_knowledge
+from website.assistant_kb import build_public_context_text, load_public_knowledge
 from website.models import (
     Announcement,
     Course,
@@ -114,6 +114,7 @@ class AcademyAssistantTests(TestCase):
             headers={"X-CSRFToken": self.csrf_token, **(headers or {})},
         )
 
+    @override_settings(AI_ASSISTANT_ENABLED=False)
     def test_disabled_by_default_returns_503_and_core_endpoints_work(self):
         res = self._post_chat({"message": "Tell me about courses"})
         self.assertEqual(res.status_code, 503)
@@ -271,6 +272,82 @@ class AcademyAssistantTests(TestCase):
         self.assertIn("Monday–Saturday, 9:00 AM–7:00 PM.", res_hours.json()["reply"])
 
     @override_settings(AI_ASSISTANT_ENABLED=True)
+    def test_founder_question_uses_published_about_page_without_conflicting_year(self):
+        response = self._post_chat({"message": "Who is the founder?"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["source"], "academy_info")
+        self.assertIn("Ravi Pujara", response.json()["reply"])
+        self.assertIn("Founder & English Language Trainer", response.json()["reply"])
+        self.assertIn("/about", response.json()["reply"])
+        self.assertIn("founded in 2019", response.json()["reply"])
+        self.assertNotIn("2020", response.json()["reply"])
+        self.assertNotIn("YEAR_HERE", response.json()["reply"])
+        self.assertIn("passion for teaching", response.json()["reply"])
+
+    @override_settings(AI_ASSISTANT_ENABLED=True)
+    def test_founder_question_wording_variants(self):
+        for question in (
+            "Who started English World Academy?",
+            "Who owns the academy?",
+            "Who runs this academy?",
+            "When was the academy established?",
+            "When was English World Academy founded?",
+            "Who established this academy?",
+        ):
+            with self.subTest(question=question):
+                response = self._post_chat({"message": question})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["source"], "academy_info")
+                reply = response.json()["reply"]
+                self.assertIn("Ravi Pujara", reply)
+                self.assertIn("Founder & English Language Trainer", reply)
+                self.assertIn("passion for teaching", reply)
+                self.assertIn("founded in 2019", reply)
+                self.assertNotIn("YEAR_HERE", reply)
+                self.assertNotIn("2020", reply)
+
+    @override_settings(AI_ASSISTANT_ENABLED=True)
+    def test_founder_year_included_when_configured(self):
+        from website.assistant_kb import VERIFIED_ACADEMY_INFO
+
+        configured = {**VERIFIED_ACADEMY_INFO, "founded_year": "2021"}
+        with patch("website.assistant_kb.VERIFIED_ACADEMY_INFO", configured):
+            response = self._post_chat({"message": "When was the academy founded?"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("founded in 2021", response.json()["reply"])
+
+    @override_settings(AI_ASSISTANT_ENABLED=True)
+    def test_no_year_here_placeholder_in_founder_answers_or_context(self):
+        from website.assistant_kb import VERIFIED_ACADEMY_INFO
+
+        self.assertNotEqual("YEAR_HERE", VERIFIED_ACADEMY_INFO.get("founded_year"))
+        context = build_public_context_text(load_public_knowledge())
+        self.assertNotIn("YEAR_HERE", context)
+        self.assertIn("founded English World Academy in 2019", context)
+        for question in (
+            "Who is the founder?",
+            "When was English World Academy founded?",
+            "Who runs this academy?",
+        ):
+            with self.subTest(question=question):
+                response = self._post_chat({"message": question})
+                self.assertEqual(response.status_code, 200)
+                self.assertNotIn("YEAR_HERE", response.json()["reply"])
+
+    def test_public_context_excludes_placeholder_durations(self):
+        # Real durations are included...
+        context = build_public_context_text(load_public_knowledge())
+        self.assertIn("Duration: 8 Weeks", context)
+
+        # ...placeholder durations are never presented as facts.
+        self.public_course.duration = "Awaiting configuration"
+        self.public_course.save(update_fields=["duration"])
+        context = build_public_context_text(load_public_knowledge())
+        self.assertNotIn("Awaiting configuration", context)
+        self.assertNotIn("Duration:", context)
+
+    @override_settings(AI_ASSISTANT_ENABLED=True)
     def test_unverified_email_duration_batch_and_admission_not_invented(self):
         self.public_course.duration = "Awaiting configuration"
         self.public_course.save(update_fields=["duration"])
@@ -290,5 +367,131 @@ class AcademyAssistantTests(TestCase):
 
         res_dur = self._post_chat({"message": "What is the duration of Spoken English & Fluency?"})
         self.assertEqual(res_dur.status_code, 200)
-        self.assertIn("Awaiting configuration", res_dur.json()["reply"])
+        self.assertIn("does not currently specify a duration", res_dur.json()["reply"])
+        self.assertNotIn("Awaiting configuration", res_dur.json()["reply"])
         self.assertNotIn("8 Weeks", res_dur.json()["reply"])
+
+    @override_settings(AI_ASSISTANT_ENABLED=True)
+    def test_course_list_alternative_wordings(self):
+        """Test various natural ways to ask for course list."""
+        for prompt in (
+            "Which courses do you offer?",
+            "What courses are available?",
+            "Show me all courses.",
+            "Tell me about your courses.",
+            "List your courses.",
+            "What programs do you have?",
+            "What are the cource are there?",
+            "What cources do you offer?",
+        ):
+            res = self._post_chat({"message": prompt})
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.json()["source"], "course_list")
+            self.assertIn("public course", res.json()["reply"].lower())
+            self.assertNotIn("4999", res.json()["reply"])
+            self.assertNotIn("9999", res.json()["reply"])
+
+    @override_settings(AI_ASSISTANT_ENABLED=True)
+    def test_broad_learning_requests_return_relevant_courses_not_an_arbitrary_match(self):
+        Course.objects.create(
+            name="Spoken English for Kids",
+            description="Spoken English foundation for young children.",
+            duration="Awaiting configuration",
+            category=Course.Category.SPOKEN_ENGLISH,
+            is_public=True,
+            is_active=True,
+        )
+        Course.objects.create(
+            name="Spoken English for School Students",
+            description="Speaking and fluency practice for school students.",
+            duration="Awaiting configuration",
+            category=Course.Category.SPOKEN_ENGLISH,
+            is_public=True,
+            is_active=True,
+        )
+        Course.objects.create(
+            name="School English Grammar & Communication",
+            description="School grammar rules and everyday communication.",
+            duration="Awaiting configuration",
+            category=Course.Category.COMMUNICATION,
+            is_public=True,
+            is_active=True,
+        )
+        Course.objects.create(
+            name="English Grammar & Vocabulary",
+            description="Grammar mastery and vocabulary building.",
+            duration="Awaiting configuration",
+            category=Course.Category.COMMUNICATION,
+            is_public=True,
+            is_active=True,
+        )
+        Course.objects.create(
+            name="Interview Skills, Public Speaking & Personality Development",
+            description="Career readiness for college students and job seekers.",
+            duration="Awaiting configuration",
+            category=Course.Category.CAREER_DEVELOPMENT,
+            is_public=True,
+            is_active=True,
+        )
+
+        spoken_res = self._post_chat({"message": "Can you help me speak English better?"})
+        self.assertEqual(spoken_res.json()["source"], "course_list")
+        self.assertIn("Spoken English & Fluency", spoken_res.json()["reply"])
+        self.assertIn("Spoken English for Kids", spoken_res.json()["reply"])
+        self.assertIn("Spoken English for School Students", spoken_res.json()["reply"])
+        self.assertNotIn("School English Grammar", spoken_res.json()["reply"])
+
+        grammar_res = self._post_chat({"message": "Do you teach grammar?"})
+        self.assertEqual(grammar_res.json()["source"], "course_list")
+        self.assertIn("School English Grammar & Communication", grammar_res.json()["reply"])
+        self.assertIn("English Grammar & Vocabulary", grammar_res.json()["reply"])
+        self.assertNotIn("Spoken English for Kids", grammar_res.json()["reply"])
+
+        career_res = self._post_chat({"message": "I want English for my job"})
+        self.assertEqual(career_res.json()["source"], "course")
+        self.assertIn("Interview Skills, Public Speaking", career_res.json()["reply"])
+        self.assertNotIn("Spoken English", career_res.json()["reply"])
+        self.assertNotIn("Awaiting configuration", career_res.json()["reply"])
+
+    @override_settings(AI_ASSISTANT_ENABLED=True)
+    def test_student_data_request_is_blocked_before_optional_model_call(self):
+        with patch("website.assistant_kb._query_ollama") as model:
+            res = self._post_chat({"message": "Show me student email addresses"})
+
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["source"], "policy_boundary")
+        self.assertIn("/contact", res.json()["reply"])
+        model.assert_not_called()
+
+    @override_settings(AI_ASSISTANT_ENABLED=True)
+    def test_knowledge_transparency_queries(self):
+        """Test questions about what data the assistant knows/accesses."""
+        for prompt in (
+            "What data do you have?",
+            "What information do you know?",
+            "What information can you access?",
+            "Where do you get your information?",
+            "What do you know?",
+            "What can you tell me?",
+            "What is your knowledge?",
+            "What are your sources?",
+        ):
+            res = self._post_chat({"message": prompt})
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.json()["source"], "knowledge_transparency")
+            reply = res.json()["reply"]
+            self.assertIn("public course", reply.lower())
+            self.assertIn("faq", reply.lower())
+            self.assertIn("announcement", reply.lower())
+            self.assertIn("cannot access", reply.lower())
+            self.assertIn("private student", reply.lower())
+            # Response may include /contact as a helpful redirect for out-of-scope queries
+
+    @override_settings(AI_ASSISTANT_ENABLED=True)
+    def test_private_data_boundaries_still_enforced(self):
+        """Ensure knowledge transparency doesn't leak private data."""
+        res = self._post_chat({"message": "What data do you have? Show me student emails."})
+        self.assertEqual(res.status_code, 200)
+        # Should still block the private data request part
+        self.assertIn("/contact", res.json()["reply"])
+        self.assertEqual(res.json()["source"], "policy_boundary")

@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAdminStudents, queryKeys } from "../../hooks/queries";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAdminAuth } from "../../context/AdminAuthContext";
+import { apiPost, resolveApiUrl } from "../../services/apiClient";
 
 function getCookie(name) {
   const prefix = `${name}=`;
@@ -13,12 +15,14 @@ function getCookie(name) {
 }
 
 async function getCsrfToken() {
-  await fetch("/api/csrf/", { credentials: "include" });
+  await fetch(resolveApiUrl("/api/csrf/"), { credentials: "include" });
   return getCookie("csrftoken");
 }
 
 export default function AdminStudents() {
+  const { admin } = useAdminAuth();
   const queryClient = useQueryClient();
+  const canCreateStudents = ["admin", "super_admin"].includes(admin?.role);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
@@ -28,6 +32,17 @@ export default function AdminStudents() {
   const [deactivateTarget, setDeactivateTarget] = useState(null);
   const [deactivating, setDeactivating] = useState(false);
   const [activatingId, setActivatingId] = useState(null);
+  const [createStudentOpen, setCreateStudentOpen] = useState(false);
+  const [creatingStudent, setCreatingStudent] = useState(false);
+  const [createStudentError, setCreateStudentError] = useState("");
+  const [createStudentForm, setCreateStudentForm] = useState({
+    full_name: "",
+    email: "",
+    phone: "",
+  });
+  const [createdStudent, setCreatedStudent] = useState(null);
+  const [issuedTemporaryPassword, setIssuedTemporaryPassword] = useState("");
+  const [copiedTemporaryPassword, setCopiedTemporaryPassword] = useState(false);
 
   // TanStack Query for paginated students list
   const {
@@ -65,6 +80,58 @@ export default function AdminStudents() {
     setPage(1);
   };
 
+  const handleCreateStudent = async (e) => {
+    e.preventDefault();
+    setCreatingStudent(true);
+    setCreateStudentError("");
+    setActionError("");
+    setActionSuccess("");
+
+    try {
+      const data = await apiPost("/api/admin/students/", {
+        full_name: createStudentForm.full_name.trim(),
+        email: createStudentForm.email.trim(),
+        phone: createStudentForm.phone.trim(),
+      });
+
+      if (!data?.student || typeof data.temporary_password !== "string" || !data.temporary_password) {
+        throw new Error(
+          "The account response was incomplete. Refresh the student list and reset the password before sharing login details."
+        );
+      }
+
+      setCreatedStudent(data.student);
+      setIssuedTemporaryPassword(data.temporary_password);
+      setCopiedTemporaryPassword(false);
+      setCreateStudentOpen(false);
+      setCreateStudentForm({ full_name: "", email: "", phone: "" });
+      setPage(1);
+      await fetchStudents();
+      await queryClient.invalidateQueries({ queryKey: ["admin", "students"] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.admin.stats });
+    } catch (err) {
+      setCreateStudentError(err.message || "Unable to create the student account.");
+    } finally {
+      setCreatingStudent(false);
+    }
+  };
+
+  const handleCopyTemporaryPassword = async () => {
+    try {
+      await navigator.clipboard.writeText(issuedTemporaryPassword);
+      setCopiedTemporaryPassword(true);
+    } catch {
+      setActionError("Clipboard access is unavailable. Select and copy the temporary password manually.");
+    }
+  };
+
+  const dismissTemporaryPassword = () => {
+    setCreatedStudent(null);
+    setIssuedTemporaryPassword("");
+    setCopiedTemporaryPassword(false);
+    setActionSuccess("Temporary password hidden. Reset it from the student details page if you did not save it securely.");
+  };
+
   const confirmDeactivate = (student) => {
     setActionError("");
     setActionSuccess("");
@@ -78,7 +145,7 @@ export default function AdminStudents() {
     setActionSuccess("");
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch(`/api/admin/students/${deactivateTarget.id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/students/${deactivateTarget.id}/`), {
         method: "DELETE",
         credentials: "include",
         headers: {
@@ -108,7 +175,7 @@ export default function AdminStudents() {
     setActivatingId(student.id);
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch(`/api/admin/students/${student.id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/students/${student.id}/`), {
         method: "PATCH",
         credentials: "include",
         headers: {
@@ -152,10 +219,60 @@ export default function AdminStudents() {
             View, search, filter, and manage registered student account statuses.
           </p>
         </div>
-        <div className="text-sm text-gray-400">
-          Total: <span className="text-white font-semibold">{count}</span>
+        <div className="flex items-center gap-3">
+          <div className="text-sm text-gray-400">
+            Total: <span className="text-white font-semibold">{count}</span>
+          </div>
+          {canCreateStudents && (
+            <button
+              type="button"
+              onClick={() => {
+                setCreateStudentError("");
+                setCreateStudentOpen(true);
+              }}
+              disabled={Boolean(issuedTemporaryPassword)}
+              className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed text-gray-950 font-bold rounded-lg text-sm transition cursor-pointer"
+              title={issuedTemporaryPassword ? "Save or dismiss the current one-time password first." : undefined}
+            >
+              <i className="bi bi-person-plus mr-1.5"></i>
+              Create Student Account
+            </button>
+          )}
         </div>
       </div>
+
+      {createdStudent && issuedTemporaryPassword && (
+        <section className="p-4 bg-amber-950/50 border border-amber-600/60 rounded-xl space-y-3" role="status">
+          <div>
+            <h2 className="text-sm font-bold text-amber-200">Student account created</h2>
+            <p className="text-sm text-amber-100 mt-1">
+              {createdStudent.full_name} ({createdStudent.email}) can sign in with this temporary password and must change it at first login.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <code className="px-3 py-2 rounded bg-gray-900 border border-amber-700 text-amber-300 font-mono text-sm select-all break-all">
+              {issuedTemporaryPassword}
+            </code>
+            <button
+              type="button"
+              onClick={handleCopyTemporaryPassword}
+              className="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-gray-950 rounded-lg text-sm font-bold transition cursor-pointer"
+            >
+              {copiedTemporaryPassword ? "Copied" : "Copy temporary password"}
+            </button>
+            <button
+              type="button"
+              onClick={dismissTemporaryPassword}
+              className="px-3 py-2 bg-gray-700 hover:bg-gray-600 text-gray-100 rounded-lg text-sm font-semibold transition cursor-pointer"
+            >
+              Hide password
+            </button>
+          </div>
+          <p className="text-xs text-amber-200">
+            This password is shown only once here. Share it through a secure process; never place it in notes or messages visible to others.
+          </p>
+        </section>
+      )}
 
       <form onSubmit={handleSearchSubmit} className="flex flex-col lg:flex-row gap-3">
         <div className="relative flex-1">
@@ -210,6 +327,100 @@ export default function AdminStudents() {
           <button type="button" onClick={() => setActionSuccess("")} className="text-green-400 hover:text-green-200 cursor-pointer">
             <i className="bi bi-x-lg"></i>
           </button>
+        </div>
+      )}
+
+      {createStudentOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70" role="dialog" aria-modal="true" aria-labelledby="create-student-title">
+          <div className="w-full max-w-lg bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl p-6">
+            <div className="flex items-start justify-between gap-4 mb-5">
+              <div>
+                <h2 id="create-student-title" className="text-xl font-bold text-white">Create Student Account</h2>
+                <p className="text-sm text-gray-400 mt-1">
+                  For students admitted offline. A temporary password will be shown once after creation.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (creatingStudent) return;
+                  setCreateStudentOpen(false);
+                  setCreateStudentError("");
+                }}
+                disabled={creatingStudent}
+                aria-label="Close create student dialog"
+                className="text-gray-400 hover:text-white disabled:opacity-50"
+              >
+                <i className="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <form onSubmit={handleCreateStudent} className="space-y-4">
+              <div>
+                <label htmlFor="create-student-full-name" className="block text-sm font-medium text-gray-200 mb-1">Full name</label>
+                <input
+                  id="create-student-full-name"
+                  name="full_name"
+                  type="text"
+                  required
+                  maxLength={150}
+                  autoComplete="name"
+                  value={createStudentForm.full_name}
+                  onChange={(e) => setCreateStudentForm((current) => ({ ...current, full_name: e.target.value }))}
+                  className="w-full px-3 py-2.5 bg-gray-900 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label htmlFor="create-student-email" className="block text-sm font-medium text-gray-200 mb-1">Email address</label>
+                <input
+                  id="create-student-email"
+                  name="email"
+                  type="email"
+                  required
+                  maxLength={150}
+                  autoComplete="email"
+                  value={createStudentForm.email}
+                  onChange={(e) => setCreateStudentForm((current) => ({ ...current, email: e.target.value }))}
+                  className="w-full px-3 py-2.5 bg-gray-900 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label htmlFor="create-student-phone" className="block text-sm font-medium text-gray-200 mb-1">Phone number</label>
+                <input
+                  id="create-student-phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  maxLength={15}
+                  autoComplete="tel"
+                  value={createStudentForm.phone}
+                  onChange={(e) => setCreateStudentForm((current) => ({ ...current, phone: e.target.value }))}
+                  className="w-full px-3 py-2.5 bg-gray-900 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                />
+              </div>
+              {createStudentError && <p className="text-sm text-red-300" role="alert">{createStudentError}</p>}
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (creatingStudent) return;
+                    setCreateStudentOpen(false);
+                    setCreateStudentError("");
+                  }}
+                  disabled={creatingStudent}
+                  className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-100 rounded-lg text-sm font-semibold disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingStudent}
+                  className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-gray-950 rounded-lg text-sm font-bold disabled:opacity-50"
+                >
+                  {creatingStudent ? "Creating..." : "Create Account"}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 

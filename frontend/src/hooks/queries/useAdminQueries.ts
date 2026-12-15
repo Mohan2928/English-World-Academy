@@ -72,12 +72,14 @@ export function useAdminCourses(filters?: {
  */
 export function useAdminStudents(params?: {
   page?: number;
+  page_size?: number;
   search?: string;
   status?: string;
   is_active?: string;
 }) {
   const searchParams = new URLSearchParams();
   searchParams.set("page", String(params?.page || 1));
+  if (params?.page_size) searchParams.set("page_size", String(params.page_size));
   if (params?.search?.trim()) searchParams.set("search", params.search.trim());
   if (params?.status) searchParams.set("status", params.status);
   if (params?.is_active) searchParams.set("is_active", params.is_active);

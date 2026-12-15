@@ -6,6 +6,7 @@ import { Sentry, SentryFallback } from "./lib/sentry";
 import { AuthProvider } from "./context/AuthContext";
 import { AdminAuthProvider } from "./context/AdminAuthContext";
 import Layout from "./components/layout/Layout";
+import SectionErrorBoundary from "./components/ui/SectionErrorBoundary";
 import AdminRoute from "./components/admin/AdminRoute";
 import AdminLayout from "./components/admin/AdminLayout";
 
@@ -49,6 +50,8 @@ function PageFallback() {
 }
 
 export default function App() {
+  // Last-resort boundary: catches crashes in providers/router code.
+  // Normal page crashes are caught earlier by per-section boundaries.
   return (
     <Sentry.ErrorBoundary fallback={({ error, resetError }) => <SentryFallback error={error} resetError={resetError} />}>
       <QueryClientProvider client={queryClient}>
@@ -58,25 +61,25 @@ export default function App() {
               <Suspense fallback={<PageFallback />}>
                 <Routes>
                   {/* Public and Student Portal Pages */}
-                  <Route path="/" element={<Layout><Home /></Layout>} />
-                  <Route path="/about" element={<Layout><About /></Layout>} />
-                  <Route path="/courses" element={<Layout><Courses /></Layout>} />
-                  <Route path="/gallery" element={<Layout><Gallery /></Layout>} />
-                  <Route path="/contact" element={<Layout><Contact /></Layout>} />
-                  <Route path="/privacy" element={<Layout><PrivacyPolicy /></Layout>} />
-                  <Route path="/privacy-policy" element={<Layout><PrivacyPolicy /></Layout>} />
-                  <Route path="/terms" element={<Layout><TermsConditions /></Layout>} />
-                  <Route path="/terms-and-conditions" element={<Layout><TermsConditions /></Layout>} />
-                  <Route path="/pages/:slug" element={<Layout><CustomPage /></Layout>} />
-                  <Route path="/register" element={<Layout><Register /></Layout>} />
-                  <Route path="/login" element={<Layout><Login /></Layout>} />
-                  <Route path="/change-password" element={<Layout><ChangePassword forced /></Layout>} />
-                  <Route path="/dashboard" element={<Layout><Dashboard /></Layout>} />
+                  <Route path="/" element={<Layout><SectionErrorBoundary title="This page"><Home /></SectionErrorBoundary></Layout>} />
+                  <Route path="/about" element={<Layout><SectionErrorBoundary title="This page"><About /></SectionErrorBoundary></Layout>} />
+                  <Route path="/courses" element={<Layout><SectionErrorBoundary title="This page"><Courses /></SectionErrorBoundary></Layout>} />
+                  <Route path="/gallery" element={<Layout><SectionErrorBoundary title="This page"><Gallery /></SectionErrorBoundary></Layout>} />
+                  <Route path="/contact" element={<Layout><SectionErrorBoundary title="This page"><Contact /></SectionErrorBoundary></Layout>} />
+                  <Route path="/privacy" element={<Layout><SectionErrorBoundary title="This page"><PrivacyPolicy /></SectionErrorBoundary></Layout>} />
+                  <Route path="/privacy-policy" element={<Layout><SectionErrorBoundary title="This page"><PrivacyPolicy /></SectionErrorBoundary></Layout>} />
+                  <Route path="/terms" element={<Layout><SectionErrorBoundary title="This page"><TermsConditions /></SectionErrorBoundary></Layout>} />
+                  <Route path="/terms-and-conditions" element={<Layout><SectionErrorBoundary title="This page"><TermsConditions /></SectionErrorBoundary></Layout>} />
+                  <Route path="/pages/:slug" element={<Layout><SectionErrorBoundary title="This page"><CustomPage /></SectionErrorBoundary></Layout>} />
+                  <Route path="/register" element={<Layout><SectionErrorBoundary title="This page"><Register /></SectionErrorBoundary></Layout>} />
+                  <Route path="/login" element={<Layout><SectionErrorBoundary title="This page"><Login /></SectionErrorBoundary></Layout>} />
+                  <Route path="/change-password" element={<Layout><SectionErrorBoundary title="This page"><ChangePassword forced /></SectionErrorBoundary></Layout>} />
+                  <Route path="/dashboard" element={<Layout><SectionErrorBoundary title="Your student dashboard"><Dashboard /></SectionErrorBoundary></Layout>} />
 
                   {/* Admin Management System (Phase 4 & Module 6) */}
-                  <Route path="/admin-portal/login" element={<AdminLogin />} />
-                  <Route path="/admin-portal/forgot-password" element={<AdminForgotPassword />} />
-                  <Route path="/admin-portal/reset-password" element={<AdminResetPassword />} />
+                  <Route path="/admin-portal/login" element={<SectionErrorBoundary title="This admin page"><AdminLogin /></SectionErrorBoundary>} />
+                  <Route path="/admin-portal/forgot-password" element={<SectionErrorBoundary title="This admin page"><AdminForgotPassword /></SectionErrorBoundary>} />
+                  <Route path="/admin-portal/reset-password" element={<SectionErrorBoundary title="This admin page"><AdminResetPassword /></SectionErrorBoundary>} />
                   <Route
                     path="/admin-portal"
                     element={
@@ -99,7 +102,7 @@ export default function App() {
                   </Route>
 
                   {/* Catch-all 404 Route */}
-                  <Route path="*" element={<Layout><NotFound /></Layout>} />
+                  <Route path="*" element={<Layout><SectionErrorBoundary title="This page"><NotFound /></SectionErrorBoundary></Layout>} />
                 </Routes>
               </Suspense>
             </AuthProvider>

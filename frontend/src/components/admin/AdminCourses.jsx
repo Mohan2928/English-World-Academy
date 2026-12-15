@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import AdminCourseMaterialsModal from "./AdminCourseMaterialsModal";
 import { useAdminCourses, queryKeys } from "../../hooks/queries";
 import { useQueryClient } from "@tanstack/react-query";
+import { resolveApiUrl } from "../../services/apiClient";
 
 function getCookie(name) {
   const prefix = `${name}=`;
@@ -14,7 +15,7 @@ function getCookie(name) {
 
 async function getCsrfToken() {
   try {
-    const res = await fetch("/api/csrf/", { credentials: "include" });
+    const res = await fetch(resolveApiUrl("/api/csrf/"), { credentials: "include" });
     if (res.ok) {
       const data = await res.json().catch(() => ({}));
       if (data.csrfToken) return data.csrfToken;
@@ -163,7 +164,7 @@ export default function AdminCourses() {
         : "/api/admin/courses/";
       const method = editingCourse ? "PATCH" : "POST";
 
-      const res = await fetch(url, {
+      const res = await fetch(resolveApiUrl(url), {
         method,
         credentials: "include",
         headers: {
@@ -203,7 +204,7 @@ export default function AdminCourses() {
     try {
       const csrf = await getCsrfToken();
       const newStatus = !course.is_active;
-      const res = await fetch(`/api/admin/courses/${course.id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/courses/${course.id}/`), {
         method: "PATCH",
         credentials: "include",
         headers: {
@@ -238,7 +239,7 @@ export default function AdminCourses() {
 
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch(`/api/admin/courses/${courseToDelete.id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/courses/${courseToDelete.id}/`), {
         method: "DELETE",
         credentials: "include",
         headers: {

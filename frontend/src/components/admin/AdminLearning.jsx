@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { resolveApiUrl } from "../../services/apiClient";
 
 function getCookie(name) {
   const prefix = `${name}=`;
@@ -10,7 +11,7 @@ function getCookie(name) {
 }
 
 async function getCsrfToken() {
-  await fetch("/api/csrf/", { credentials: "include" });
+  await fetch(resolveApiUrl("/api/csrf/"), { credentials: "include" });
   return getCookie("csrftoken");
 }
 
@@ -45,7 +46,7 @@ export default function AdminLearning() {
     setCoursesLoading(true);
     setCoursesError("");
     try {
-      const res = await fetch("/api/admin/courses/?is_active=true", { credentials: "include" });
+      const res = await fetch(resolveApiUrl("/api/admin/courses/?is_active=true"), { credentials: "include" });
       if (!res.ok) {
         throw new Error("Unable to load active courses.");
       }
@@ -70,7 +71,7 @@ export default function AdminLearning() {
       if (activeTab === "attempts") {
         endpoint = "/api/admin/learning/quiz-attempts/";
       }
-      const res = await fetch(endpoint, { credentials: "include" });
+      const res = await fetch(resolveApiUrl(endpoint), { credentials: "include" });
       if (res.ok) {
         const data = await res.json();
         setItems(Array.isArray(data) ? data : []);
@@ -92,7 +93,7 @@ export default function AdminLearning() {
   const handleTogglePublish = async (item) => {
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch(`/api/admin/learning/${activeTab}/${item.id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/learning/${activeTab}/${item.id}/`), {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
@@ -113,7 +114,7 @@ export default function AdminLearning() {
     if (!window.confirm(`Are you sure you want to delete '${item.title || item.word}'?`)) return;
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch(`/api/admin/learning/${activeTab}/${item.id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/learning/${activeTab}/${item.id}/`), {
         method: "DELETE",
         credentials: "include",
         headers: { "X-CSRFToken": csrf },
@@ -245,7 +246,7 @@ export default function AdminLearning() {
         const url = editingItem
           ? `/api/admin/learning/listening/${editingItem.id}/`
           : "/api/admin/learning/listening/";
-        res = await fetch(url, {
+        res = await fetch(resolveApiUrl(url), {
           method: editingItem ? "PATCH" : "POST",
           credentials: "include",
           headers: { "X-CSRFToken": csrf },
@@ -268,7 +269,7 @@ export default function AdminLearning() {
         const url = editingItem
           ? `/api/admin/learning/${activeTab}/${editingItem.id}/`
           : `/api/admin/learning/${activeTab}/`;
-        res = await fetch(url, {
+        res = await fetch(resolveApiUrl(url), {
           method: editingItem ? "PATCH" : "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
@@ -894,7 +895,7 @@ export default function AdminLearning() {
                     payload.confirm_regrade = true;
                     payload.correction_reason = correctionReason.trim();
                   }
-                  const res = await fetch(`/api/admin/learning/quiz-attempts/${evalAttempt.id}/evaluate/`, {
+                  const res = await fetch(resolveApiUrl(`/api/admin/learning/quiz-attempts/${evalAttempt.id}/evaluate/`), {
                     method: "PATCH",
                     credentials: "include",
                     headers: {

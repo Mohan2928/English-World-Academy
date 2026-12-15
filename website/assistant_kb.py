@@ -24,7 +24,10 @@ _STOPWORDS = {
     "a", "an", "the", "is", "are", "was", "were", "am", "be", "to", "of", "in",
     "on", "at", "for", "with", "about", "what", "which", "who", "how", "when",
     "where", "why", "can", "you", "i", "me", "my", "we", "do", "does", "please",
-    "tell", "give", "show", "and", "or", "if", "any", "do", "there",
+    "tell", "give", "show", "and", "or", "if", "any", "there", "want", "need",
+    "learn", "learning", "improve", "better", "teach", "teaching", "help", "like",
+    "interested", "looking", "available", "offer", "offers", "offered", "have",
+    "course", "courses", "program", "programs", "class", "classes", "training",
 }
 
 _RESTRICTED_KEYWORDS = (
@@ -40,7 +43,97 @@ def _tokenize(text: str) -> set[str]:
     return {t for t in tokens if len(t) > 1 and t not in _STOPWORDS}
 
 
+_COURSE_TOKEN_ALIASES = {
+    "speak": "spoken",
+    "speaking": "spoken",
+    "conversation": "spoken",
+    "conversational": "spoken",
+    "fluent": "fluency",
+    "fluentness": "fluency",
+    "children": "kids",
+    "child": "kids",
+    "kid": "kids",
+    "jobs": "job",
+    "working": "work",
+    "interviews": "interview",
+    "vocab": "vocabulary",
+    "communications": "communication",
+    "exams": "exam",
+    "competitive": "exam",
+}
+
+_COURSE_CATEGORY_HINTS = {
+    "Spoken English": {"spoken", "fluency"},
+    "Exam Preparation": {"exam", "kpsc", "upsc", "rrb", "ssc", "banking"},
+    "Career Development": {"career", "job", "work", "interview", "professional"},
+    "Communication Skills": {"grammar", "vocabulary", "communication", "writing"},
+}
+_GENERIC_COURSE_TERMS = {
+    "english", "spoken", "school", "student", "students", "grammar",
+    "communication", "career", "exam", "course", "program", "class",
+}
+
+
+def _course_tokens(text: str) -> set[str]:
+    return {_COURSE_TOKEN_ALIASES.get(token, token) for token in _tokenize(text)}
+
+
+def _course_response(courses: list[dict], intro: str) -> dict:
+    lines = [intro]
+    for course in courses[:8]:
+        lines.append(f"- {course['name']} [{course['category']}]")
+        if course.get("description"):
+            lines.append(f"  {course['description']}")
+    lines.append("\nView course details at /courses or ask the academy at /contact.")
+    return {"reply": "\n".join(lines), "source": "course_list"}
+
+
+def _match_public_courses(query: str, query_tokens: set[str], courses: list[dict]) -> list[dict]:
+    """Prefer a clearly named course; use category-level matches for broad questions."""
+    course_docs = [
+        _course_tokens(f"{course['name']} {course['description']} {course['category']}")
+        for course in courses
+    ]
+    token_frequency = {}
+    for tokens in course_docs:
+        for token in tokens:
+            token_frequency[token] = token_frequency.get(token, 0) + 1
+
+    q_tokens = {_COURSE_TOKEN_ALIASES.get(token, token) for token in query_tokens}
+    unique_matches = [
+        index
+        for index, tokens in enumerate(course_docs)
+        if any(
+            token in q_tokens
+            and token_frequency[token] == 1
+            and token not in _GENERIC_COURSE_TERMS
+            for token in tokens
+        )
+    ]
+    if len(unique_matches) == 1:
+        return [courses[unique_matches[0]]]
+
+    matching_categories = {
+        category
+        for category, hints in _COURSE_CATEGORY_HINTS.items()
+        if q_tokens & hints
+    }
+    if matching_categories:
+        return [course for course in courses if course["category"] in matching_categories]
+
+    return []
+
+
 VERIFIED_ACADEMY_INFO = {
+    "founder_name": "Ravi Pujara",
+    "founder_title": "Founder & English Language Trainer",
+    "founded_year": "2019",
+    "founder_bio": (
+        "With a passion for teaching and empowering learners, Ravi Pujara founded "
+        "English World Academy to transform the way English is taught. His vision is "
+        "to make every learner confident, articulate and prepared for academic, "
+        "professional and personal success."
+    ),
     "address": (
         "#66 Srinivas Nilaya, Lingyat Bhavan, Near Kadamba PG, "
         "2nd Cross, Jay Nagar, Dharwad – 580001, Karnataka."
@@ -95,11 +188,23 @@ def build_public_context_text(kb: dict) -> str:
         lines.append(f"- Phone / WhatsApp: {info['phone_whatsapp']}")
     if info.get("working_hours"):
         lines.append(f"- Working Hours: {info['working_hours']}")
+    if info.get("founder_name") and info.get("founder_title"):
+        founder_line = f"- Founder: {info['founder_name']} ({info['founder_title']})"
+        founded_year = (info.get("founded_year") or "").strip()
+        if founded_year and founded_year != "YEAR_HERE":
+            founder_line += f" — founded English World Academy in {founded_year}"
+        lines.append(founder_line)
+    if info.get("founder_bio"):
+        lines.append(f"- Founder bio: {info['founder_bio']}")
 
     lines.append("\nVerified Public Courses:")
     if kb["courses"]:
         for c in kb["courses"]:
-            dur = f" | Duration: {c['duration']}" if c.get("duration") else ""
+            duration = (c.get("duration") or "").strip()
+            # Never pass placeholder durations to the model as facts.
+            if duration.lower() in {"awaiting configuration", "to be confirmed", "tbd", "not specified"}:
+                duration = ""
+            dur = f" | Duration: {duration}" if duration else ""
             lines.append(f"- {c['name']} ({c['category']}{dur}): {c['description']}")
     else:
         lines.append("- None currently listed.")
@@ -189,6 +294,12 @@ def answer_visitor_question(query: str) -> dict:
     Returns {"reply": str, "source": str}.
     """
     text = (query or "").strip()
+    text = re.sub(
+        r"\bcources?\b",
+        lambda match: "courses" if match.group(0).lower() == "cources" else "course",
+        text,
+        flags=re.IGNORECASE,
+    )
     lower = text.lower()
     q_tokens = _tokenize(text)
 
@@ -204,8 +315,9 @@ def answer_visitor_question(query: str) -> dict:
         }
 
     # 2. Small general greetings / help queries
+    greeting_tokens = {"hi", "hello", "hey", "help"}
     if lower in {"hi", "hello", "hey", "good morning", "good afternoon", "good evening", "help"} or (
-        len(q_tokens) <= 2 and any(g in lower for g in ("hello", "hi", "help", "who are you"))
+        len(q_tokens) <= 2 and (q_tokens & greeting_tokens)
     ):
         return {
             "reply": (
@@ -216,20 +328,11 @@ def answer_visitor_question(query: str) -> dict:
             "source": "general",
         }
 
-    kb = load_public_knowledge()
-
-    # Optional Phase B local Ollama model (falls back cleanly to Phase A if unavailable)
-    ollama_reply = _query_ollama(text, kb)
-    if ollama_reply:
-        return {
-            "reply": ollama_reply,
-            "source": "ollama",
-        }
-
-    # 3. Verified academy contact/location/working-hours info
+    # 3. Student PII protection - must run before any optional model request
+    pii_keywords = ("email", "phone", "number", "mobile", "address", "name", "details", "info", "profile", "record", "records")
     asks_student_pii = "student" in q_tokens and any(
-        w in q_tokens
-        for w in ("email", "phone", "number", "mobile", "address", "name", "details", "info", "profile", "record", "records")
+        any(tok.startswith(kw) for tok in q_tokens)
+        for kw in pii_keywords
     )
     if asks_student_pii:
         return {
@@ -238,6 +341,77 @@ def answer_visitor_question(query: str) -> dict:
                 "Please visit the Contact page (/contact) or Student/Admin portal as appropriate."
             ),
             "source": "policy_boundary",
+        }
+
+    # Load public knowledge base (used by multiple handlers below)
+    kb = load_public_knowledge()
+
+    # Founder / ownership / founding-year questions (who started, owns, runs,
+    # established the academy; when it was founded/established).
+    asks_about_founder = bool(
+        q_tokens & {"founder", "founded", "founding", "owner", "owns"}
+        or re.search(r"\bwho\b[^?]*\b(started|founded|established|owns|runs)\b", lower)
+        or re.search(r"\bwhen\b[^?]*\b(founded|established|started|founding)\b", lower)
+        or re.search(r"\b(started|founded|established)\b[^?]*\b(academy|english world)\b", lower)
+        or re.search(r"\b(academy|english world)\b[^?]*\b(started|founded|established)\b", lower)
+    )
+    if asks_about_founder:
+        info = kb.get("academy_info") or {}
+        if info.get("founder_name") and info.get("founder_title"):
+            reply = (
+                f"The About page lists {info['founder_name']} as "
+                f"{info['founder_title']}."
+            )
+            founded_year = (info.get("founded_year") or "").strip()
+            if founded_year and founded_year != "YEAR_HERE":
+                reply += f" English World Academy was founded in {founded_year}."
+            if info.get("founder_bio"):
+                reply += f" {info['founder_bio']}"
+            reply += " Read more at /about."
+            return {
+                "reply": reply,
+                "source": "academy_info",
+            }
+
+    # Optional local model remains opt-in and receives only the public knowledge base.
+    ollama_reply = _query_ollama(text, kb)
+    if ollama_reply:
+        return {
+            "reply": ollama_reply,
+            "source": "ollama",
+        }
+
+    # 3b. Knowledge transparency queries
+    asks_knowledge = any(
+        phrase in lower
+        for phrase in (
+            "what data do you have",
+            "what information do you know",
+            "what information can you access",
+            "where do you get your information",
+            "what do you know",
+            "what can you tell me",
+            "what is your knowledge",
+            "what are your sources",
+        )
+    )
+    if asks_knowledge:
+        course_count = len(kb["courses"])
+        faq_count = len(kb["faqs"])
+        announcement_count = len(kb["announcements"])
+        return {
+            "reply": (
+                "I use only verified, public academy information:\n\n"
+                f"- {course_count} public course(s) (name, category, duration, description — no fees)\n"
+                f"- {faq_count} published FAQ(s)\n"
+                f"- {announcement_count} recent published announcement(s)\n"
+                "- Verified academy contact details (address, phone/WhatsApp, working hours)\n\n"
+                "I cannot access private student records, passwords, fees, enrollment status, "
+                "quiz answers, or any internal administrative data. "
+                "I do not store our conversation. For anything beyond this scope, "
+                "please visit the Contact page (/contact)."
+            ),
+            "source": "knowledge_transparency",
         }
 
     asks_email = any(w in q_tokens for w in ("email", "mail")) or "e-mail" in lower
@@ -301,29 +475,57 @@ def answer_visitor_question(query: str) -> dict:
             "source": "faq",
         }
 
-    # 5. Match specific public courses (unless asking specifically about notices, batch timings, or admissions)
+    # 5. Match public courses from distinctive details or return all relevant category matches.
     wants_notices = any(w in q_tokens for w in ("announcement", "announcements", "notice", "notices", "update", "updates"))
-    wants_courses = any(w in q_tokens for w in ("course", "courses", "program", "programs", "class", "classes", "batch", "batches"))
-    if not wants_notices and not asks_batch_or_admission:
-        best_course = None
-        best_course_score = 0
-        for c in kb["courses"]:
-            c_tokens = _tokenize(f"{c['name']} {c['category']} {c['description']}")
-            score = len(q_tokens & c_tokens)
-            if score > best_course_score:
-                best_course_score = score
-                best_course = c
+    course_intent = bool(
+        re.search(
+            r"\b(course|courses|program|programs|class|classes|training|learn|learning|teach|"
+            r"study|studying|improve|speak|speaking|spoken|fluency|conversation|grammar|"
+            r"vocabulary|exam|exams|kpsc|upsc|rrb|ssc|banking|career|job|jobs|interview|"
+            r"communication|writing|beginner|beginners|advanced|adult|adults|kid|kids|"
+            r"child|children|school|student|students)\b",
+            lower,
+        )
+    )
+    asks_duration = bool(re.search(r"\b(duration|long|weeks?|months?|days?)\b", lower))
+    if course_intent and not wants_notices and not asks_batch_or_admission:
+        matched_courses = _match_public_courses(text, q_tokens, kb["courses"])
+        if asks_duration:
+            explicit_course_matches = [
+                course
+                for course in kb["courses"]
+                if _course_tokens(course["name"]) <= _course_tokens(text)
+            ]
+            if len(explicit_course_matches) == 1:
+                matched_courses = explicit_course_matches
+        if matched_courses:
+            if len(matched_courses) == 1:
+                course = matched_courses[0]
+                duration = (course.get("duration") or "").strip()
+                if duration.lower() in {"awaiting configuration", "to be confirmed", "tbd", "not specified"}:
+                    duration = ""
+                if asks_duration and not duration:
+                    return {
+                        "reply": (
+                            f"The public listing for {course['name']} does not currently specify a duration. "
+                            "Please visit /contact to ask the academy for current details."
+                        ),
+                        "source": "fallback",
+                    }
+                duration_text = f" (Duration: {duration})" if duration else ""
+                return {
+                    "reply": (
+                        f"{course['name']} [{course['category']}]{duration_text}\n"
+                        f"{course['description']}\n\n"
+                        "View course details at /courses or ask the academy at /contact."
+                    ),
+                    "source": "course",
+                }
 
-        if best_course and best_course_score >= 2:
-            dur = f" (Duration: {best_course['duration']})" if best_course.get("duration") else ""
-            return {
-                "reply": (
-                    f"{best_course['name']} [{best_course['category']}]{dur}\n"
-                    f"{best_course['description']}\n\n"
-                    "For admission guidance or batch enquiries, please visit /courses or /contact."
-                ),
-                "source": "course",
-            }
+            return _course_response(
+                matched_courses,
+                "These public courses match your interests:",
+            )
 
     # 6. Match published announcements / notices
     best_notice = None
@@ -357,15 +559,17 @@ def answer_visitor_question(query: str) -> dict:
         }
 
     # 6. General course list query
+    wants_courses = bool(
+        re.search(
+            r"\b(course|courses|program|programs|class|classes|training)\b|\b(offer|offers|offered)\b",
+            lower,
+        )
+    )
     if wants_courses and kb["courses"]:
-        names = ", ".join(c["name"] for c in kb["courses"][:8])
-        return {
-            "reply": (
-                f"English World Academy currently lists {len(kb['courses'])} public course(s): {names}. "
-                "You can view full course details at /courses or send an enquiry at /contact."
-            ),
-            "source": "course_list",
-        }
+        return _course_response(
+            kb["courses"],
+            f"English World Academy currently lists {len(kb['courses'])} public course(s):",
+        )
 
     # 6. Safe fallback when reliable information is unavailable
     return {

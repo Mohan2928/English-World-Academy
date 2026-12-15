@@ -1,13 +1,41 @@
 import React, { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAdminAuth } from "../../context/AdminAuthContext";
 import { useAdminStats } from "../../hooks/queries";
 
+const REQUIRED_STAT_KEYS = [
+  "total_students",
+  "total_courses",
+  "active_courses",
+  "total_enrollments",
+  "pending_enrollments",
+  "approved_enrollments",
+  "total_enquiries",
+  "demo_enquiries",
+  "general_enquiries",
+  "pending_enquiries",
+  "pending_reviews",
+  "total_gallery_images",
+];
+
+function hasValidDashboardData(data) {
+  if (!data || typeof data !== "object" || !data.stats || typeof data.stats !== "object") {
+    return false;
+  }
+
+  return (
+    REQUIRED_STAT_KEYS.every((key) => Number.isFinite(data.stats[key])) &&
+    Array.isArray(data.recent_enrollments) &&
+    Array.isArray(data.recent_enquiries)
+  );
+}
+
 export default function AdminDashboard({ onNavigateTab }) {
-  const { admin } = useAdminAuth();
   const navigate = useNavigate();
   const { data, isLoading: loading, error: queryError, refetch: fetchStats } = useAdminStats();
-  const error = queryError?.message || "";
+  const isValidData = hasValidDashboardData(data);
+  const error =
+    queryError?.message ||
+    (data && !isValidData ? "Dashboard data is incomplete. Please refresh and try again." : "");
 
   const goToTab = useCallback(
     (tab) => {
@@ -41,7 +69,7 @@ export default function AdminDashboard({ onNavigateTab }) {
     );
   }
 
-  if (error || !data) {
+  if (error || !data || !isValidData) {
     return (
       <div className="p-6 bg-red-950/40 border border-red-800 rounded-2xl text-center">
         <i className="bi bi-exclamation-triangle text-3xl text-red-400 mb-2 block"></i>
@@ -187,11 +215,12 @@ export default function AdminDashboard({ onNavigateTab }) {
 
       {/* Grid of Database Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {statCards.map((card, idx) => (
-          <div
-            key={idx}
+        {statCards.map((card) => (
+          <button
+            type="button"
+            key={card.title}
             onClick={() => goToTab && goToTab(card.targetTab)}
-            className="bg-gray-800/90 border border-gray-700 hover:border-gray-600 rounded-xl p-5 shadow-lg hover:shadow-xl transition cursor-pointer flex flex-col justify-between group"
+            className="w-full text-left bg-gray-800/90 border border-gray-700 hover:border-gray-600 rounded-xl p-5 shadow-lg hover:shadow-xl transition cursor-pointer flex flex-col justify-between group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
           >
             <div>
               <div className="flex items-center justify-between mb-3">
@@ -215,7 +244,7 @@ export default function AdminDashboard({ onNavigateTab }) {
               <span>View Records</span>
               <i className="bi bi-arrow-right"></i>
             </div>
-          </div>
+          </button>
         ))}
       </div>
 

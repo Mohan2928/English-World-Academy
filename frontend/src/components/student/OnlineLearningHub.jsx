@@ -1,8 +1,57 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { getCsrfToken } from "../../context/AuthContext";
+import { resolveApiUrl } from "../../services/apiClient";
+
+const TABS = [
+  { id: "grammar", label: "Grammar", icon: "bi-book", description: "Interactive grammar lessons with explanations, examples, and practice exercises." },
+  { id: "vocabulary", label: "Vocabulary", icon: "bi-translate", description: "Build your word bank with definitions, pronunciations, and usage examples." },
+  { id: "reading", label: "Reading", icon: "bi-file-text", description: "Practice comprehension with passages and questions across difficulty levels." },
+  { id: "listening", label: "Listening", icon: "bi-headphones", description: "Improve listening skills with audio tracks and comprehension questions." },
+  { id: "quizzes", label: "Quizzes", icon: "bi-patch-check", description: "Take timed assessments and track your scores and progress." },
+  { id: "progress", label: "Progress", icon: "bi-graph-up-arrow", description: "View your learning statistics, activity history, and recent achievements." },
+];
+
+const EMPTY_STATES = {
+  grammar: {
+    icon: "bi-journal-x",
+    title: "No Grammar Lessons Yet",
+    description: "Your instructors haven't published any grammar lessons for your approved courses. Check back soon or explore other practice areas.",
+    action: { label: "Browse Vocabulary", tab: "vocabulary" },
+  },
+  vocabulary: {
+    icon: "bi-translate",
+    title: "No Vocabulary Words Available",
+    description: "No vocabulary entries have been added for your current course filters. Try adjusting your filters or check another section.",
+    action: { label: "Try Reading Practice", tab: "reading" },
+  },
+  reading: {
+    icon: "bi-file-earmark-text",
+    title: "No Reading Passages Found",
+    description: "There are no reading comprehension passages matching your current filters. Consider changing the course or difficulty filter.",
+    action: { label: "Explore Listening", tab: "listening" },
+  },
+  listening: {
+    icon: "bi-headphones",
+    title: "No Listening Lessons Available",
+    description: "No audio lessons have been published for your approved courses. New listening content is added regularly by instructors.",
+    action: { label: "Attempt Quizzes", tab: "quizzes" },
+  },
+  quizzes: {
+    icon: "bi-patch-check",
+    title: "No Quizzes Available",
+    description: "No assessments have been created for your current course and difficulty selection. Quizzes appear here once your instructors publish them.",
+    action: null,
+  },
+  progress: {
+    icon: "bi-graph-up-arrow",
+    title: "No Learning Activity Yet",
+    description: "Start practicing grammar, vocabulary, reading, or listening to see your progress statistics and activity history here.",
+    action: { label: "Start Learning", tab: "grammar" },
+  },
+};
 
 export default function OnlineLearningHub() {
-  const [learningTab, setLearningTab] = useState("grammar"); // grammar | vocabulary | reading | listening | quizzes | progress
+  const [learningTab, setLearningTab] = useState("grammar");
   const [courseFilter, setCourseFilter] = useState("all");
   const [approvedCourses, setApprovedCourses] = useState([]);
   const [difficultyFilter, setDifficultyFilter] = useState("all");
@@ -29,7 +78,7 @@ export default function OnlineLearningHub() {
   const [listeningAnswers, setListeningAnswers] = useState({});
 
   const [quizzes, setQuizzes] = useState([]);
-  const [activeQuiz, setActiveQuiz] = useState(null); // Full quiz being taken
+  const [activeQuiz, setActiveQuiz] = useState(null);
   const [quizAnswers, setQuizAnswers] = useState({});
   const [quizTimer, setQuizTimer] = useState(0);
   const [quizSubmitting, setQuizSubmitting] = useState(false);
@@ -55,7 +104,7 @@ export default function OnlineLearningHub() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/students/enrollments/", { credentials: "include" });
+        const res = await fetch(resolveApiUrl("/api/students/enrollments/"), { credentials: "include" });
         if (!res.ok) return;
         const data = await res.json();
         if (!cancelled && Array.isArray(data)) {
@@ -85,22 +134,22 @@ export default function OnlineLearningHub() {
 
     try {
       if (learningTab === "grammar") {
-        const res = await fetch(`/api/learning/grammar/${qs}`, { credentials: "include" });
+        const res = await fetch(resolveApiUrl(`/api/learning/grammar/${qs}`), { credentials: "include" });
         if (res.ok) setGrammarLessons(await res.json());
       } else if (learningTab === "vocabulary") {
-        const res = await fetch(`/api/learning/vocabulary/${qs}`, { credentials: "include" });
+        const res = await fetch(resolveApiUrl(`/api/learning/vocabulary/${qs}`), { credentials: "include" });
         if (res.ok) setVocabularyWords(await res.json());
       } else if (learningTab === "reading") {
-        const res = await fetch(`/api/learning/reading/${qs}`, { credentials: "include" });
+        const res = await fetch(resolveApiUrl(`/api/learning/reading/${qs}`), { credentials: "include" });
         if (res.ok) setReadingPassages(await res.json());
       } else if (learningTab === "listening") {
-        const res = await fetch(`/api/learning/listening/${qs}`, { credentials: "include" });
+        const res = await fetch(resolveApiUrl(`/api/learning/listening/${qs}`), { credentials: "include" });
         if (res.ok) setListeningLessons(await res.json());
       } else if (learningTab === "quizzes") {
-        const res = await fetch(`/api/learning/quizzes/${qs}`, { credentials: "include" });
+        const res = await fetch(resolveApiUrl(`/api/learning/quizzes/${qs}`), { credentials: "include" });
         if (res.ok) setQuizzes(await res.json());
       } else if (learningTab === "progress") {
-        const res = await fetch("/api/learning/progress/", { credentials: "include" });
+        const res = await fetch(resolveApiUrl("/api/learning/progress/"), { credentials: "include" });
         if (res.ok) setProgressData(await res.json());
       }
     } catch {
@@ -114,11 +163,28 @@ export default function OnlineLearningHub() {
     fetchTabData();
   }, [fetchTabData]);
 
+  // Reset active content when tab changes
+  useEffect(() => {
+    setActiveGrammar(null);
+    setActiveVocabWord(null);
+    setActiveReading(null);
+    setActiveListening(null);
+    setActiveQuiz(null);
+    setQuizResult(null);
+    setReadingAnswers({});
+    setReadingSubmitted(false);
+    setListeningAnswers({});
+    setShowTranscript(false);
+    setQuizAnswers({});
+    setQuizTimer(0);
+    setSelectedAttempt(null);
+  }, [learningTab]);
+
   // Mark an activity as completed
   const handleMarkCompleted = async (activityType, activityId) => {
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch("/api/learning/progress/", {
+      const res = await fetch(resolveApiUrl("/api/learning/progress/"), {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
@@ -139,7 +205,7 @@ export default function OnlineLearningHub() {
     setQuizResult(null);
     setQuizAnswers({});
     try {
-      const res = await fetch(`/api/learning/quizzes/${quizId}/`, { credentials: "include" });
+      const res = await fetch(resolveApiUrl(`/api/learning/quizzes/${quizId}/`), { credentials: "include" });
       if (!res.ok) throw new Error("Could not load quiz details.");
       const data = await res.json();
       setActiveQuiz(data);
@@ -182,7 +248,7 @@ export default function OnlineLearningHub() {
       }));
 
       const csrf = await getCsrfToken();
-      const res = await fetch(`/api/learning/quizzes/${activeQuiz.id}/submit/`, {
+      const res = await fetch(resolveApiUrl(`/api/learning/quizzes/${activeQuiz.id}/submit/`), {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
@@ -206,13 +272,13 @@ export default function OnlineLearningHub() {
   const getDifficultyBadge = (level) => {
     switch (level?.toLowerCase()) {
       case "beginner":
-        return <span className="px-2 py-0.5 rounded text-sm font-semibold bg-emerald-100 text-emerald-800">Beginner</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Beginner</span>;
       case "intermediate":
-        return <span className="px-2 py-0.5 rounded text-sm font-semibold bg-amber-100 text-amber-800">Intermediate</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">Intermediate</span>;
       case "advanced":
-        return <span className="px-2 py-0.5 rounded text-sm font-semibold bg-purple-100 text-purple-800">Advanced</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-purple-100 text-purple-800">Advanced</span>;
       default:
-        return <span className="px-2 py-0.5 rounded text-sm font-semibold bg-gray-100 text-gray-700">{level || "All"}</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-600">{level || "All"}</span>;
     }
   };
 
@@ -222,117 +288,154 @@ export default function OnlineLearningHub() {
     return `${mins}:${s < 10 ? "0" : ""}${s}`;
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Subnav Pills */}
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-2 text-sm">
-            {[
-              { id: "grammar", label: "Grammar Lessons", icon: "bi-book" },
-              { id: "vocabulary", label: "Vocabulary", icon: "bi-translate" },
-              { id: "reading", label: "Reading Comprehension", icon: "bi-file-text" },
-              { id: "listening", label: "Listening Comprehension", icon: "bi-headphones" },
-              { id: "quizzes", label: "Quizzes & Assessments", icon: "bi-patch-check" },
-              { id: "progress", label: "My Learning Progress", icon: "bi-graph-up-arrow" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setLearningTab(tab.id);
-                  setActiveGrammar(null);
-                  setActiveVocabWord(null);
-                  setActiveReading(null);
-                  setActiveListening(null);
-                  setActiveQuiz(null);
-                  setQuizResult(null);
-                }}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-semibold transition cursor-pointer ${
-                  learningTab === tab.id
-                    ? "bg-blue-600 text-white shadow-sm"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                <i className={`bi ${tab.icon}`}></i> {tab.label}
-              </button>
-            ))}
-          </div>
+  const currentTab = TABS.find((t) => t.id === learningTab);
+  const emptyState = EMPTY_STATES[learningTab];
 
-          {/* Course, Difficulty & Search Filter (when not in progress view) */}
-          {learningTab !== "progress" && !activeQuiz && (
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                value={courseFilter}
-                onChange={(e) => setCourseFilter(e.target.value)}
-                aria-label="Filter by approved course"
-                className="text-sm bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 font-medium text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[200px]"
-              >
-                <option value="all">All Approved Courses</option>
-                {approvedCourses.map((c) => (
-                  <option key={c.id} value={String(c.id)}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+  const renderEmptyState = () => (
+    <div className="py-14 text-center bg-white rounded-2xl border border-gray-200">
+      <i className={`bi ${emptyState.icon} text-4xl text-gray-300 mb-3 block`}></i>
+      <h3 className="text-lg font-semibold text-gray-900 mb-1">{emptyState.title}</h3>
+      <p className="text-sm text-gray-500 max-w-md mx-auto mb-4 leading-relaxed">{emptyState.description}</p>
+      {emptyState.action && (
+        <button
+          onClick={() => setLearningTab(emptyState.action.tab)}
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow-sm transition cursor-pointer"
+        >
+          <i className={`bi ${TABS.find((t) => t.id === emptyState.action.tab)?.icon || "bi-arrow-right"}`}></i>
+          {emptyState.action.label}
+        </button>
+      )}
+    </div>
+  );
 
-              <select
-                value={difficultyFilter}
-                onChange={(e) => setDifficultyFilter(e.target.value)}
-                aria-label="Filter by difficulty"
-                className="text-sm bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 font-medium text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              >
-                <option value="all">All Difficulties</option>
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
-              </select>
+  const renderTabHeader = () => (
+    <div className="mb-6">
+      <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+        <i className={`bi ${currentTab?.icon} text-blue-600`}></i>
+        {currentTab?.label}
+      </h2>
+      <p className="text-sm text-gray-500 mt-1">{currentTab?.description}</p>
+    </div>
+  );
 
-              <input
-                type="text"
-                placeholder="Search..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="text-sm bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 font-medium text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 w-32 sm:w-44"
-              />
-            </div>
-          )}
-        </div>
+  const renderFilters = () => (
+    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto">
+      <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+        <label htmlFor="course-filter" className="sr-only">Filter by course</label>
+        <select
+          id="course-filter"
+          value={courseFilter}
+          onChange={(e) => setCourseFilter(e.target.value)}
+          aria-label="Filter by approved course"
+          className="text-sm bg-white border border-gray-300 rounded-lg px-3 py-2 font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-w-[180px] max-w-[240px]"
+        >
+          <option value="all">All Approved Courses</option>
+          {approvedCourses.map((c) => (
+            <option key={c.id} value={String(c.id)}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+
+        <label htmlFor="difficulty-filter" className="sr-only">Filter by difficulty</label>
+        <select
+          id="difficulty-filter"
+          value={difficultyFilter}
+          onChange={(e) => setDifficultyFilter(e.target.value)}
+          aria-label="Filter by difficulty"
+          className="text-sm bg-white border border-gray-300 rounded-lg px-3 py-2 font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-w-[140px]"
+        >
+          <option value="all">All Difficulties</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
       </div>
 
+      <div className="relative w-full sm:w-64">
+        <label htmlFor="search-input" className="sr-only">Search lessons</label>
+        <div className="relative">
+          <i className="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full text-sm bg-white border border-gray-300 rounded-lg pl-9 pr-3 py-2 font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 placeholder-gray-400"
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="space-y-5">
+      {/* Subnav Tabs */}
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+        <nav className="flex flex-nowrap overflow-x-auto gap-2 pb-1" role="tablist" aria-label="Learning sections">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              role="tab"
+              aria-selected={learningTab === tab.id}
+              onClick={() => setLearningTab(tab.id)}
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap transition-all duration-200 cursor-pointer flex-shrink-0 ${
+                learningTab === tab.id
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "bg-gray-50 text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              }`}
+            >
+              <i className={`bi ${tab.icon} text-base`}></i>
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Filters (when not in progress view or active quiz) */}
+        {learningTab !== "progress" && !activeQuiz && (
+          <div className="mt-4 pt-4 border-t border-gray-100">
+            {renderFilters()}
+          </div>
+        )}
+      </div>
+
+      {/* Feedback Messages */}
       {feedback.text && (
         <div
-          className={`p-3 rounded-lg text-sm font-medium flex items-center justify-between ${
+          className={`p-3 rounded-xl text-sm font-medium flex items-center justify-between gap-3 ${
             feedback.isError ? "bg-red-50 text-red-700 border border-red-200" : "bg-emerald-50 text-emerald-800 border border-emerald-200"
           }`}
         >
-          <span>{feedback.text}</span>
-          <button onClick={() => setFeedback({ text: "", isError: false })} className="text-sm font-bold underline">
+          <span className="flex-1">{feedback.text}</span>
+          <button onClick={() => setFeedback({ text: "", isError: false })} className="text-sm font-semibold underline whitespace-nowrap flex-shrink-0">
             Dismiss
           </button>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-4 bg-red-50 text-red-700 border border-red-200 rounded-xl flex items-center justify-between">
+        <div className="p-4 bg-red-50 text-red-700 border border-red-200 rounded-xl flex items-center justify-between gap-3">
           <span>{errorMsg}</span>
-          <button onClick={fetchTabData} className="text-sm font-semibold underline">
+          <button onClick={fetchTabData} className="text-sm font-semibold underline whitespace-nowrap flex-shrink-0">
             Retry
           </button>
         </div>
       )}
 
       {loading && !activeQuiz && (
-        <div className="text-center py-12">
-          <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+        <div className="text-center py-10">
+          <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
           <p className="text-sm text-gray-500 font-medium">Loading lessons & practice materials...</p>
         </div>
       )}
 
-      {/* 1. GRAMMAR TAB */}
+      {/* GRAMMAR TAB */}
       {learningTab === "grammar" && !loading && (
         <div>
+          {renderTabHeader()}
           {activeGrammar ? (
-            <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-200 space-y-6">
+            <div className="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-gray-200 space-y-6">
               <div className="flex items-center justify-between pb-4 border-b border-gray-200">
                 <button
                   onClick={() => setActiveGrammar(null)}
@@ -347,7 +450,7 @@ export default function OnlineLearningHub() {
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-gray-900">{activeGrammar.title}</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">{activeGrammar.title}</h2>
                 <p className="text-sm text-gray-400 mt-1">Topic: {activeGrammar.topic}</p>
               </div>
 
@@ -360,7 +463,7 @@ export default function OnlineLearningHub() {
               {activeGrammar.examples && activeGrammar.examples.length > 0 && (
                 <div className="space-y-3">
                   <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-                    <i className="bi bi-lightbulb-fill text-amber-500"></i> Examples & Usage
+                    <i className="bi bi-lightbulb-fill text-amber-500"></i> Examples &amp; Usage
                   </h3>
                   <div className="grid gap-2">
                     {activeGrammar.examples.map((ex, idx) => (
@@ -424,7 +527,7 @@ export default function OnlineLearningHub() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {grammarLessons
                 .filter(
                   (l) =>
@@ -440,21 +543,21 @@ export default function OnlineLearningHub() {
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         {getDifficultyBadge(lesson.difficulty)}
-                        <span className="text-sm font-semibold text-gray-400 uppercase tracking-wider">{lesson.topic}</span>
+                        <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{lesson.topic}</span>
                       </div>
                       {lesson.course_name && (
                         <span className="inline-block mb-2 px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-sm font-semibold">
                           {lesson.course_name}
                         </span>
                       )}
-                      <h3 className="font-bold text-gray-900 text-lg leading-snug line-clamp-2">{lesson.title}</h3>
+                      <h3 className="font-bold text-gray-900 text-base leading-snug line-clamp-2">{lesson.title}</h3>
                       <p className="text-sm text-gray-500 mt-2 line-clamp-3 leading-relaxed">
                         {(lesson.explanation || lesson.content) ? (lesson.explanation || lesson.content).substring(0, 140) + "..." : "No preview available."}
                       </p>
                     </div>
 
-                    <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between">
-                      <span className="text-sm text-gray-400 font-medium">
+                    <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
+                      <span className="text-xs text-gray-400 font-medium">
                         {lesson.exercises?.length || 0} exercises
                       </span>
                       <button
@@ -466,109 +569,103 @@ export default function OnlineLearningHub() {
                     </div>
                   </div>
                 ))}
-              {grammarLessons.length === 0 && (
-                <div className="col-span-full py-12 text-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-                  <i className="bi bi-journal-x text-3xl text-gray-400 mb-2 block"></i>
-                  <p className="text-sm font-semibold">No grammar lessons available yet.</p>
-                </div>
-              )}
+              {grammarLessons.length === 0 && renderEmptyState()}
             </div>
           )}
         </div>
       )}
 
-      {/* 2. VOCABULARY TAB */}
+      {/* VOCABULARY TAB */}
       {learningTab === "vocabulary" && !loading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {vocabularyWords
-            .filter(
-              (w) =>
-                !searchQuery ||
-                w.word?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                w.topic?.toLowerCase().includes(searchQuery.toLowerCase())
-            )
-            .map((vocab) => (
-              <div
-                key={vocab.id}
-                className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-md transition flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    {getDifficultyBadge(vocab.difficulty)}
-                    <span className="text-sm font-semibold text-gray-400 uppercase">{vocab.topic}</span>
-                  </div>
-                  {vocab.course_name && (
-                    <span className="inline-block mb-1.5 px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-sm font-semibold">
-                      {vocab.course_name}
-                    </span>
-                  )}
+        <div>
+          {renderTabHeader()}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {vocabularyWords
+              .filter(
+                (w) =>
+                  !searchQuery ||
+                  w.word?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                  w.topic?.toLowerCase().includes(searchQuery.toLowerCase())
+              )
+              .map((vocab) => (
+                <div
+                  key={vocab.id}
+                  className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      {getDifficultyBadge(vocab.difficulty)}
+                      <span className="text-xs font-semibold text-gray-400 uppercase">{vocab.topic}</span>
+                    </div>
+                    {vocab.course_name && (
+                      <span className="inline-block mb-1.5 px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-sm font-semibold">
+                        {vocab.course_name}
+                      </span>
+                    )}
 
-                  <div className="flex items-baseline gap-2 mt-1">
-                    <h3 className="text-xl font-bold text-gray-900">{vocab.word}</h3>
-                    {vocab.part_of_speech && (
-                      <span className="text-sm italic text-gray-500 font-medium">({vocab.part_of_speech})</span>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <h3 className="text-xl font-bold text-gray-900">{vocab.word}</h3>
+                      {vocab.part_of_speech && (
+                        <span className="text-sm italic text-gray-500 font-medium">({vocab.part_of_speech})</span>
+                      )}
+                    </div>
+
+                    {(vocab.pronunciation || vocab.phonetic) && (
+                      <p className="text-sm font-mono text-blue-600 mt-0.5">/{vocab.pronunciation || vocab.phonetic}/</p>
+                    )}
+
+                    <p className="text-sm text-gray-700 mt-3 font-medium leading-relaxed">{vocab.definition}</p>
+
+                    {vocab.example_sentences && vocab.example_sentences.length > 0 && (
+                      <div className="mt-3 pt-3 border-t border-gray-100">
+                        <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Example</p>
+                        <p className="text-sm italic text-gray-600">
+                          "{typeof vocab.example_sentences[0] === "string" ? vocab.example_sentences[0] : vocab.example_sentences[0]?.sentence}"
+                        </p>
+                      </div>
                     )}
                   </div>
 
-                  {(vocab.pronunciation || vocab.phonetic) && (
-                    <p className="text-sm font-mono text-blue-600 mt-0.5">/{vocab.pronunciation || vocab.phonetic}/</p>
-                  )}
+                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
+                    <button
+                      onClick={() => setActiveVocabWord(activeVocabWord?.id === vocab.id ? null : vocab)}
+                      className="text-sm font-semibold text-gray-600 hover:text-blue-600 cursor-pointer"
+                    >
+                      {activeVocabWord?.id === vocab.id ? "Hide Details" : "View Practice"}
+                    </button>
+                    <button
+                      onClick={() => handleMarkCompleted("vocabulary", vocab.id)}
+                      className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-sm font-bold transition cursor-pointer"
+                    >
+                      <i className="bi bi-check2"></i> Mastered
+                    </button>
+                  </div>
 
-                  <p className="text-sm text-gray-700 mt-3 font-medium leading-relaxed">{vocab.definition}</p>
-
-                  {vocab.example_sentences && vocab.example_sentences.length > 0 && (
-                    <div className="mt-3 pt-3 border-t border-gray-100">
-                      <p className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-1">Example</p>
-                      <p className="text-sm italic text-gray-600">
-                        "{typeof vocab.example_sentences[0] === "string" ? vocab.example_sentences[0] : vocab.example_sentences[0]?.sentence}"
-                      </p>
+                  {activeVocabWord?.id === vocab.id && vocab.practice_questions && vocab.practice_questions.length > 0 && (
+                    <div className="mt-3 p-3 bg-gray-50 rounded-xl border border-gray-200 text-sm">
+                      <p className="font-bold text-gray-800 mb-1">Practice Challenge:</p>
+                      <p className="text-gray-700">{vocab.practice_questions[0].question || vocab.practice_questions[0].prompt}</p>
+                      {vocab.practice_questions[0].answer && (
+                        <details className="mt-1 cursor-pointer font-semibold text-blue-600">
+                          <summary>Show Answer</summary>
+                          <p className="mt-0.5 font-normal text-gray-800">{vocab.practice_questions[0].answer}</p>
+                        </details>
+                      )}
                     </div>
                   )}
                 </div>
-
-                <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
-                  <button
-                    onClick={() => setActiveVocabWord(activeVocabWord?.id === vocab.id ? null : vocab)}
-                    className="text-sm font-semibold text-gray-600 hover:text-blue-600 cursor-pointer"
-                  >
-                    {activeVocabWord?.id === vocab.id ? "Hide Details" : "View Practice"}
-                  </button>
-                  <button
-                    onClick={() => handleMarkCompleted("vocabulary", vocab.id)}
-                    className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-sm font-bold transition cursor-pointer"
-                  >
-                    <i className="bi bi-check2"></i> Mastered
-                  </button>
-                </div>
-
-                {activeVocabWord?.id === vocab.id && vocab.practice_questions && vocab.practice_questions.length > 0 && (
-                  <div className="mt-3 p-3 bg-gray-50 rounded-xl border border-gray-200 text-sm">
-                    <p className="font-bold text-gray-800 mb-1">Practice Challenge:</p>
-                    <p className="text-gray-700">{vocab.practice_questions[0].question || vocab.practice_questions[0].prompt}</p>
-                    {vocab.practice_questions[0].answer && (
-                      <details className="mt-1 cursor-pointer font-semibold text-blue-600">
-                        <summary>Show Answer</summary>
-                        <p className="mt-0.5 font-normal text-gray-800">{vocab.practice_questions[0].answer}</p>
-                      </details>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-          {vocabularyWords.length === 0 && (
-            <div className="col-span-full py-12 text-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-              <i className="bi bi-translate text-3xl text-gray-400 mb-2 block"></i>
-              <p className="text-sm font-semibold">No vocabulary words available yet.</p>
-            </div>
-          )}
+              ))}
+            {vocabularyWords.length === 0 && renderEmptyState()}
+          </div>
         </div>
       )}
 
-      {/* 3. READING COMPREHENSION TAB */}
+      {/* READING COMPREHENSION TAB */}
       {learningTab === "reading" && !loading && (
         <div>
+          {renderTabHeader()}
           {activeReading ? (
-            <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-200 space-y-6">
+            <div className="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-gray-200 space-y-6">
               <div className="flex items-center justify-between pb-4 border-b border-gray-200">
                 <button
                   onClick={() => {
@@ -587,13 +684,13 @@ export default function OnlineLearningHub() {
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-gray-900">{activeReading.title}</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">{activeReading.title}</h2>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Passage Column */}
-                <div className="p-6 bg-amber-50/40 border border-amber-100 rounded-2xl text-gray-800 text-sm leading-relaxed whitespace-pre-wrap max-h-[550px] overflow-y-auto">
-                  <h4 className="text-sm font-bold uppercase tracking-wider text-amber-800 mb-3 flex items-center gap-1">
+                <div className="p-5 bg-amber-50/40 border border-amber-100 rounded-2xl text-gray-800 text-sm leading-relaxed whitespace-pre-wrap max-h-[550px] overflow-y-auto">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-amber-800 mb-3 flex items-center gap-1">
                     <i className="bi bi-book"></i> Reading Passage
                   </h4>
                   {activeReading.passage}
@@ -601,7 +698,7 @@ export default function OnlineLearningHub() {
 
                 {/* Questions Column */}
                 <div className="space-y-4 max-h-[550px] overflow-y-auto pr-2">
-                  <h4 className="text-sm font-bold uppercase tracking-wider text-blue-800 mb-2 flex items-center gap-1">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-blue-800 mb-2 flex items-center gap-1">
                     <i className="bi bi-question-circle"></i> Comprehension Questions
                   </h4>
 
@@ -694,13 +791,13 @@ export default function OnlineLearningHub() {
                           {passage.course_name}
                         </span>
                       )}
-                      <h3 className="font-bold text-gray-900 text-lg leading-snug line-clamp-2">{passage.title}</h3>
+                      <h3 className="font-bold text-gray-900 text-base leading-snug line-clamp-2">{passage.title}</h3>
                       <p className="text-sm text-gray-500 mt-2 line-clamp-3 leading-relaxed">
                         {passage.passage?.substring(0, 150)}...
                       </p>
                     </div>
 
-                    <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between">
+                    <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
                       <span className="text-sm text-gray-400 font-medium">
                         {passage.questions?.length || 0} questions
                       </span>
@@ -712,27 +809,23 @@ export default function OnlineLearningHub() {
                         }}
                         className="inline-flex items-center gap-1 text-sm font-bold text-blue-600 hover:text-blue-800 cursor-pointer"
                       >
-                        Read & Solve <i className="bi bi-arrow-right"></i>
+                        Read &amp; Solve <i className="bi bi-arrow-right"></i>
                       </button>
                     </div>
                   </div>
                 ))}
-              {readingPassages.length === 0 && (
-                <div className="col-span-full py-12 text-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-                  <i className="bi bi-file-earmark-text text-3xl text-gray-400 mb-2 block"></i>
-                  <p className="text-sm font-semibold">No reading passages available yet.</p>
-                </div>
-              )}
+              {readingPassages.length === 0 && renderEmptyState()}
             </div>
           )}
         </div>
       )}
 
-      {/* 4. LISTENING COMPREHENSION TAB */}
+      {/* LISTENING COMPREHENSION TAB */}
       {learningTab === "listening" && !loading && (
         <div>
+          {renderTabHeader()}
           {activeListening ? (
-            <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-200 space-y-6">
+            <div className="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-gray-200 space-y-6">
               <div className="flex items-center justify-between pb-4 border-b border-gray-200">
                 <button
                   onClick={() => {
@@ -750,19 +843,19 @@ export default function OnlineLearningHub() {
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-gray-900">{activeListening.title}</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">{activeListening.title}</h2>
               </div>
 
               {/* Protected Audio Streaming Player */}
-              <div className="p-6 bg-gradient-to-r from-blue-900 to-indigo-900 rounded-2xl text-white shadow-md space-y-4">
-                <div className="flex items-center justify-between">
+              <div className="p-5 bg-gradient-to-r from-blue-900 to-indigo-900 rounded-2xl text-white shadow-md space-y-4">
+                <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-blue-500/30 flex items-center justify-center text-blue-200 text-2xl">
+                    <div className="w-10 h-10 rounded-full bg-blue-500/30 flex items-center justify-center text-blue-200 text-xl">
                       <i className="bi bi-soundwave"></i>
                     </div>
                     <div>
-                      <p className="text-sm uppercase tracking-wider text-blue-300 font-bold">Audio Track</p>
-                      <h4 className="text-base font-bold text-white">{activeListening.title}</h4>
+                      <p className="text-xs uppercase tracking-wider text-blue-300 font-bold">Audio Track</p>
+                      <h4 className="text-sm font-bold text-white">{activeListening.title}</h4>
                     </div>
                   </div>
                   <button
@@ -786,8 +879,8 @@ export default function OnlineLearningHub() {
 
               {/* Optional Transcript / Description */}
               {showTranscript && (activeListening.description || activeListening.transcript) && (
-                <div className="p-5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
-                  <h5 className="font-bold text-gray-900 mb-2 text-sm uppercase tracking-wider">Audio Transcript</h5>
+                <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                  <h5 className="font-bold text-gray-900 mb-2 text-xs uppercase tracking-wider">Audio Transcript</h5>
                   {activeListening.description || activeListening.transcript}
                 </div>
               )}
@@ -880,13 +973,13 @@ export default function OnlineLearningHub() {
                           {item.course_name}
                         </span>
                       )}
-                      <h3 className="font-bold text-gray-900 text-lg leading-snug">{item.title}</h3>
+                      <h3 className="font-bold text-gray-900 text-base leading-snug">{item.title}</h3>
                       <p className="text-sm text-gray-500 mt-2 line-clamp-2">
                         {(item.description || item.transcript) ? (item.description || item.transcript).substring(0, 100) + "..." : "Audio listening practice with questions."}
                       </p>
                     </div>
 
-                    <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between">
+                    <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
                       <span className="text-sm text-gray-400 font-medium">
                         {item.questions?.length || 0} questions
                       </span>
@@ -898,28 +991,24 @@ export default function OnlineLearningHub() {
                         }}
                         className="inline-flex items-center gap-1 text-sm font-bold text-blue-600 hover:text-blue-800 cursor-pointer"
                       >
-                        Listen & Practice <i className="bi bi-arrow-right"></i>
+                        Listen &amp; Practice <i className="bi bi-arrow-right"></i>
                       </button>
                     </div>
                   </div>
                 ))}
-              {listeningLessons.length === 0 && (
-                <div className="col-span-full py-12 text-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-                  <i className="bi bi-headphones text-3xl text-gray-400 mb-2 block"></i>
-                  <p className="text-sm font-semibold">No listening audio lessons available yet.</p>
-                </div>
-              )}
+              {listeningLessons.length === 0 && renderEmptyState()}
             </div>
           )}
         </div>
       )}
 
-      {/* 5. QUIZZES & ASSESSMENTS TAB */}
+      {/* QUIZZES & ASSESSMENTS TAB */}
       {learningTab === "quizzes" && !loading && (
         <div>
+          {renderTabHeader()}
           {/* Active Quiz Taker / Result Modal */}
           {activeQuiz ? (
-            <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-200 space-y-6">
+            <div className="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-gray-200 space-y-6">
               {quizResult ? (
                 /* Quiz Result View */
                 <div className="space-y-6">
@@ -936,7 +1025,7 @@ export default function OnlineLearningHub() {
                       <i className={`bi ${quizResult.passed ? "bi-check-lg" : "bi-x-lg"}`}></i>
                     </div>
                     <h2
-                      className={`text-2xl font-bold ${
+                      className={`text-xl sm:text-2xl font-bold ${
                         quizResult.passed ? "text-emerald-900" : "text-red-900"
                       }`}
                     >
@@ -1007,7 +1096,7 @@ export default function OnlineLearningHub() {
               ) : (
                 /* Live Quiz Taker */
                 <div className="space-y-6">
-                  <div className="flex items-center justify-between pb-4 border-b border-gray-200">
+                  <div className="flex items-center justify-between flex-wrap gap-2 pb-4 border-b border-gray-200">
                     <div>
                       <h2 className="text-xl font-bold text-gray-900">{activeQuiz.title}</h2>
                       <p className="text-sm text-gray-500">
@@ -1022,7 +1111,7 @@ export default function OnlineLearningHub() {
                   </div>
 
                   {/* Question list */}
-                  <div className="space-y-6">
+                  <div className="space-y-5">
                     {activeQuiz.questions && activeQuiz.questions.map((q, idx) => (
                       <div key={q.id || idx} className="p-5 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
                         <div className="flex items-center justify-between">
@@ -1040,18 +1129,18 @@ export default function OnlineLearningHub() {
                             {q.options.map((opt, oIdx) => (
                               <label
                                 key={oIdx}
-                                className={`flex items-center gap-3 p-3 rounded-xl border text-sm font-medium cursor-pointer transition ${
-                                  quizAnswers[q.id || idx] === opt
-                                    ? "bg-blue-50 border-blue-500 text-blue-900 font-bold"
+                                className={`flex items-center gap-2 p-3 rounded-lg cursor-pointer border transition ${
+                                  quizAnswers[q.id ?? idx] === opt
+                                    ? "bg-blue-50 border-blue-500 text-blue-900 font-semibold"
                                     : "bg-white border-gray-200 text-gray-700 hover:bg-gray-100"
                                 }`}
                               >
                                 <input
                                   type="radio"
-                                  name={`quiz_q_${q.id || idx}`}
+                                  name={`quiz_q_${idx}`}
                                   value={opt}
-                                  checked={quizAnswers[q.id || idx] === opt}
-                                  onChange={() => setQuizAnswers({ ...quizAnswers, [q.id || idx]: opt })}
+                                  checked={quizAnswers[idx] === opt}
+                                  onChange={() => setQuizAnswers({ ...quizAnswers, [q.id ?? idx]: opt })}
                                   className="text-blue-600 focus:ring-blue-500 h-4 w-4"
                                 />
                                 <span>{opt}</span>
@@ -1061,42 +1150,36 @@ export default function OnlineLearningHub() {
                         ) : (
                           <textarea
                             rows={3}
-                            placeholder="Write your answer clearly..."
-                            value={quizAnswers[q.id || idx] || ""}
-                            onChange={(e) => setQuizAnswers({ ...quizAnswers, [q.id || idx]: e.target.value })}
-                            className="w-full text-sm p-3 bg-white border border-gray-300 rounded-xl text-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            placeholder="Type your answer here..."
+                            value={quizAnswers[q.id ?? idx] || ""}
+                            onChange={(e) => setQuizAnswers({ ...quizAnswers, [q.id ?? idx]: e.target.value })}
+                            className="w-full text-sm p-3 bg-white border border-gray-300 rounded-lg text-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
                           />
                         )}
                       </div>
                     ))}
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200 flex items-center justify-between">
-                    <button
-                      onClick={() => setActiveQuiz(null)}
-                      className="px-4 py-2 text-sm font-semibold text-gray-500 hover:text-gray-800"
-                    >
-                      Cancel
-                    </button>
+                  <div className="pt-4 border-t border-gray-200 flex justify-end">
                     <button
                       onClick={handleSubmitQuiz}
                       disabled={quizSubmitting}
-                      className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow transition cursor-pointer disabled:opacity-50"
+                      className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl cursor-pointer disabled:opacity-60"
                     >
-                      {quizSubmitting ? "Scoring Assessment..." : "Submit Assessment"}
+                      {quizSubmitting ? "Submitting..." : "Submit Quiz"}
                     </button>
                   </div>
                 </div>
               )}
             </div>
           ) : (
-            /* Quiz Catalog */
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {quizzes
                 .filter(
                   (q) =>
                     !searchQuery ||
-                    q.title?.toLowerCase().includes(searchQuery.toLowerCase())
+                    q.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    q.description?.toLowerCase().includes(searchQuery.toLowerCase())
                 )
                 .map((quiz) => (
                   <div
@@ -1106,8 +1189,8 @@ export default function OnlineLearningHub() {
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         {getDifficultyBadge(quiz.difficulty)}
-                        <span className="text-sm font-semibold text-gray-400">
-                          Pass: {quiz.pass_percentage}%
+                        <span className="text-sm text-blue-600 font-semibold flex items-center gap-1">
+                          <i className="bi bi-patch-check-fill"></i> Quiz
                         </span>
                       </div>
                       {quiz.course_name && (
@@ -1115,181 +1198,197 @@ export default function OnlineLearningHub() {
                           {quiz.course_name}
                         </span>
                       )}
-                      <h3 className="font-bold text-gray-900 text-lg leading-snug">{quiz.title}</h3>
-                      <div className="mt-4 space-y-1.5 text-sm text-gray-600">
-                        <div className="flex items-center gap-2">
-                          <i className="bi bi-clock text-blue-600"></i>
-                          <span>{quiz.time_limit_minutes > 0 ? `${quiz.time_limit_minutes} mins` : "No time limit"}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <i className="bi bi-patch-question text-purple-600"></i>
-                          <span>{quiz.question_count || quiz.questions?.length || 0} questions</span>
-                        </div>
-                      </div>
+                      <h3 className="font-bold text-gray-900 text-base leading-snug line-clamp-2">{quiz.title}</h3>
+                      {quiz.description && (
+                        <p className="text-sm text-gray-500 mt-2 line-clamp-2">{quiz.description.substring(0, 120)}...</p>
+                      )}
                     </div>
 
-                    <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-end">
+                    <div className="mt-4 pt-4 border-t border-gray-100 space-y-2">
+                      <div className="flex items-center justify-between text-sm text-gray-600">
+                        <span>{quiz.questions?.length || 0} questions</span>
+                        <span className="font-semibold text-gray-900">{quiz.time_limit_minutes || 0} min</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm text-gray-600">
+                        <span>Pass mark</span>
+                        <span className="font-semibold text-gray-900">{quiz.pass_percentage}%</span>
+                      </div>
                       <button
                         onClick={() => handleStartQuiz(quiz.id)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-sm transition cursor-pointer"
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg transition cursor-pointer"
                       >
-                        <i className="bi bi-play-circle"></i> Start Assessment
+                        <i className="bi bi-play-circle"></i> Start Quiz
                       </button>
                     </div>
                   </div>
                 ))}
-              {quizzes.length === 0 && (
-                <div className="col-span-full py-12 text-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-                  <i className="bi bi-patch-question text-3xl text-gray-400 mb-2 block"></i>
-                  <p className="text-sm font-semibold">No quizzes available at the moment.</p>
-                </div>
-              )}
+              {quizzes.length === 0 && renderEmptyState()}
             </div>
           )}
         </div>
       )}
 
-      {/* 6. MY LEARNING PROGRESS TAB */}
+      {/* LEARNING PROGRESS TAB */}
       {learningTab === "progress" && !loading && (
-        <div className="space-y-6">
-          {/* Summary Stats Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            <div className="bg-white p-4 rounded-2xl border border-gray-200 text-center shadow-sm">
-              <p className="text-sm font-bold uppercase tracking-wider text-gray-400">Grammar</p>
-              <p className="text-2xl font-bold text-blue-600 mt-1">{progressData.stats?.grammar_completed || 0}</p>
-              <p className="text-sm text-gray-500">lessons completed</p>
-            </div>
-            <div className="bg-white p-4 rounded-2xl border border-gray-200 text-center shadow-sm">
-              <p className="text-sm font-bold uppercase tracking-wider text-gray-400">Vocabulary</p>
-              <p className="text-2xl font-bold text-emerald-600 mt-1">{progressData.stats?.vocabulary_completed || 0}</p>
-              <p className="text-sm text-gray-500">words mastered</p>
-            </div>
-            <div className="bg-white p-4 rounded-2xl border border-gray-200 text-center shadow-sm">
-              <p className="text-sm font-bold uppercase tracking-wider text-gray-400">Reading</p>
-              <p className="text-2xl font-bold text-amber-600 mt-1">{progressData.stats?.reading_completed || 0}</p>
-              <p className="text-sm text-gray-500">passages read</p>
-            </div>
-            <div className="bg-white p-4 rounded-2xl border border-gray-200 text-center shadow-sm">
-              <p className="text-sm font-bold uppercase tracking-wider text-gray-400">Listening</p>
-              <p className="text-2xl font-bold text-indigo-600 mt-1">{progressData.stats?.listening_completed || 0}</p>
-              <p className="text-sm text-gray-500">audios completed</p>
-            </div>
-            <div className="bg-white p-4 rounded-2xl border border-gray-200 text-center shadow-sm">
-              <p className="text-sm font-bold uppercase tracking-wider text-gray-400">Quiz Attempts</p>
-              <p className="text-2xl font-bold text-purple-600 mt-1">{progressData.stats?.total_quiz_attempts || 0}</p>
-              <p className="text-sm text-gray-500">assessments taken</p>
-            </div>
-            <div className="bg-white p-4 rounded-2xl border border-gray-200 text-center shadow-sm">
-              <p className="text-sm font-bold uppercase tracking-wider text-gray-400">Passed</p>
-              <p className="text-2xl font-bold text-emerald-600 mt-1">{progressData.stats?.quizzes_passed || 0}</p>
-              <p className="text-sm text-gray-500">quizzes cleared</p>
-            </div>
-          </div>
-
-          {/* Quiz Attempts History Table */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-gray-200 flex items-center justify-between">
-              <h3 className="font-bold text-gray-900 text-base">Quiz Assessment History</h3>
-              <span className="text-sm text-gray-500 font-medium">
-                {progressData.attempts?.length || 0} attempts recorded
-              </span>
+        <div>
+          {renderTabHeader()}
+          <div className="space-y-6">
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                { label: "Grammar Completed", value: progressData.stats?.grammar_completed || 0, icon: "bi-book", color: "blue" },
+                { label: "Vocabulary Mastered", value: progressData.stats?.vocabulary_completed || 0, icon: "bi-translate", color: "emerald" },
+                { label: "Reading Completed", value: progressData.stats?.reading_completed || 0, icon: "bi-file-text", color: "amber" },
+                { label: "Listening Completed", value: progressData.stats?.listening_completed || 0, icon: "bi-headphones", color: "purple" },
+              ].map((stat, idx) => (
+                <div key={idx} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <div className={`w-10 h-10 rounded-xl bg-${stat.color}-100 text-${stat.color}-600 flex items-center justify-center`}>
+                      <i className={`bi ${stat.icon} text-xl`}></i>
+                    </div>
+                    <span className="text-2xl font-bold text-gray-900">{stat.value}</span>
+                  </div>
+                  <p className="text-sm text-gray-500 mt-2 font-medium">{stat.label}</p>
+                </div>
+              ))}
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
-                <thead className="bg-gray-50 text-gray-500 uppercase font-semibold">
-                  <tr>
-                    <th className="py-3 px-4">Quiz Title</th>
-                    <th className="py-3 px-4">Score</th>
-                    <th className="py-3 px-4">Percentage</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4">Date & Time</th>
-                    <th className="py-3 px-4 text-right">Details</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100 text-gray-700">
-                  {progressData.attempts && progressData.attempts.map((att) => {
-                    const rawScore = att.score ?? att.auto_graded_score;
-                    const rawTotal = att.total_marks ?? att.total_auto_marks;
-                    const scoreNum = rawScore != null ? Number(rawScore) : null;
-                    const totalNum = rawTotal != null ? Number(rawTotal) : null;
-                    const pct =
-                      att.percentage != null
-                        ? Number(att.percentage)
-                        : scoreNum != null && totalNum != null && totalNum > 0
-                        ? Math.round((scoreNum / totalNum) * 1000) / 10
-                        : null;
-                    const submittedVal = att.submitted_at || att.created_at;
-                    const hasWritten =
-                      att.has_written_answers ||
-                      (att.written_answers && Object.keys(att.written_answers).length > 0);
-                    const isPending = att.is_fully_evaluated === false;
+            {/* Quiz Summary */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                    <i className="bi bi-patch-check text-xl"></i>
+                  </div>
+                  <span className="text-2xl font-bold text-gray-900">{progressData.stats?.total_quiz_attempts || 0}</span>
+                </div>
+                <p className="text-sm text-gray-500 mt-2 font-medium">Total Quiz Attempts</p>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                    <i className="bi bi-trophy text-xl"></i>
+                  </div>
+                  <span className="text-2xl font-bold text-gray-900">{progressData.stats?.quizzes_passed || 0}</span>
+                </div>
+                <p className="text-sm text-gray-500 mt-2 font-medium">Quizzes Passed</p>
+              </div>
+            </div>
 
-                    return (
-                      <tr key={att.id} className="hover:bg-gray-50/50">
-                        <td className="py-3 px-4 font-semibold text-gray-900">
-                          <div>{att.quiz_title || "Assessment Quiz"}</div>
-                          {att.course_name && (
-                            <span className="text-sm font-medium text-blue-600">{att.course_name}</span>
+            {/* Recent Activity */}
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-gray-100">
+                <h3 className="font-bold text-gray-900 flex items-center gap-2">
+                  <i className="bi bi-clock-history text-blue-600"></i> Recent Activity
+                </h3>
+              </div>
+              {(progressData.recent_activities || []).length === 0 ? (
+                <div className="p-8 text-center text-gray-500 bg-gray-50">
+                  <i className="bi bi-clock-history text-3xl text-gray-300 mb-2 block"></i>
+                  <p className="text-sm font-semibold">No recent learning activity</p>
+                  <p className="text-xs text-gray-400 mt-1">Complete lessons, vocabulary, or quizzes to see your activity here.</p>
+                </div>
+              ) : (
+                <div className="divide-y divide-gray-100">
+                  {(progressData.recent_activities || []).slice(0, 10).map((activity, idx) => (
+                    <div key={idx} className="p-4 flex items-center gap-4 hover:bg-gray-50/50 transition">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                        <i className={`bi ${activity.activity_type === "grammar" ? "bi-book" : activity.activity_type === "vocabulary" ? "bi-translate" : activity.activity_type === "reading" ? "bi-file-text" : activity.activity_type === "listening" ? "bi-headphones" : "bi-patch-check"} text-base`}></i>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-gray-900 truncate">{activity.activity_title || "Learning Activity"}</p>
+                        <p className="text-xs text-gray-500 flex items-center gap-1">
+                          {activity.activity_type && (
+                            <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600 capitalize">{activity.activity_type}</span>
                           )}
-                        </td>
-                        <td className="py-3 px-4">
-                          {scoreNum != null && totalNum != null ? `${scoreNum} / ${totalNum}` : "—"}
-                        </td>
-                        <td className="py-3 px-4 font-bold">
-                          {isPending ? "Pending" : pct != null ? `${pct}%` : "—"}
-                        </td>
-                        <td className="py-3 px-4">
-                          {isPending ? (
-                            <span className="px-2 py-0.5 rounded text-sm font-bold bg-amber-100 text-amber-800">
-                              Pending Evaluation
-                            </span>
-                          ) : att.passed ? (
-                            <span className="px-2 py-0.5 rounded text-sm font-bold bg-emerald-100 text-emerald-800">
-                              Passed
-                            </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded text-sm font-bold bg-red-100 text-red-800">
-                              Failed
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-gray-500">
-                          {submittedVal ? new Date(submittedVal).toLocaleString() : "—"}
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          {hasWritten ? (
-                            <button
-                              type="button"
-                              onClick={() => setSelectedAttempt(att)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 cursor-pointer transition"
-                            >
-                              {isPending ? "View Answers" : "View Feedback"}
-                            </button>
-                          ) : (
-                            <span className="text-xs text-gray-400">Auto-graded</span>
-                          )}
-                        </td>
+                          {activity.completed_at && <span>• {new Date(activity.completed_at).toLocaleDateString()}</span>}
+                        </p>
+                      </div>
+                      {activity.marks_earned !== undefined && (
+                        <span className="text-sm font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded">{activity.marks_earned} marks</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Quiz Attempts History */}
+            {(progressData.attempts || []).length > 0 && (
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                <div className="p-4 border-b border-gray-100">
+                  <h3 className="font-bold text-gray-900 flex items-center gap-2">
+                    <i className="bi bi-list-check text-emerald-600"></i> Quiz Attempt History
+                  </h3>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-sm">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-4 py-3 text-left font-semibold text-gray-700">Quiz</th>
+                        <th className="px-4 py-3 text-left font-semibold text-gray-700">Date</th>
+                        <th className="px-4 py-3 text-left font-semibold text-gray-700">Score</th>
+                        <th className="px-4 py-3 text-left font-semibold text-gray-700">Status</th>
+                        <th className="px-4 py-3 text-left font-semibold text-gray-700">Details</th>
                       </tr>
-                    );
-                  })}
-                  {(!progressData.attempts || progressData.attempts.length === 0) && (
-                    <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-400">
-                        No quiz attempts recorded yet. Take an assessment to track your score!
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {(progressData.attempts || []).slice(0, 10).map((attempt) => {
+                        const submittedVal = attempt.submitted_at || attempt.completed_at;
+                        const isPending = attempt.is_fully_evaluated === false;
+                        const hasWritten =
+                          attempt.has_written_answers ||
+                          (attempt.written_answers && Object.keys(attempt.written_answers).length > 0);
+                        return (
+                        <tr key={attempt.id} className="hover:bg-gray-50/50">
+                          <td className="px-4 py-3 font-medium text-gray-900 truncate max-w-xs">{attempt.quiz_title || "Quiz"}</td>
+                          <td className="px-4 py-3 text-gray-600">{submittedVal ? new Date(submittedVal).toLocaleDateString() : "-"}</td>
+                          <td className="px-4 py-3 font-semibold text-gray-900">
+                            {isPending
+                              ? "Pending"
+                              : attempt.score !== null && attempt.score !== undefined
+                                ? `${attempt.score} / ${attempt.total_marks}${attempt.percentage !== null && attempt.percentage !== undefined ? ` (${attempt.percentage}%)` : ""}`
+                                : "—"}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ${
+                              isPending
+                                ? "bg-amber-100 text-amber-800"
+                                : attempt.passed === true ? "bg-emerald-100 text-emerald-800" :
+                                attempt.passed === false ? "bg-red-100 text-red-800" :
+                                "bg-amber-100 text-amber-800"
+                            }`}>
+                              {isPending ? "Pending" : attempt.passed === true ? "Passed" : attempt.passed === false ? "Failed" : "Pending"}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            {hasWritten ? (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedAttempt(attempt)}
+                                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 cursor-pointer transition"
+                              >
+                                {isPending ? "View Answers" : "View Feedback"}
+                              </button>
+                            ) : (
+                              <span className="text-xs text-gray-400">Auto-graded</span>
+                            )}
+                          </td>
+                        </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
 
       {/* Written Quiz Feedback Modal */}
       {selectedAttempt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-950/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-950/60">
           <div className="bg-white rounded-2xl border border-gray-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="p-5 border-b border-gray-200 flex items-center justify-between">
               <div>

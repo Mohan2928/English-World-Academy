@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { apiPost } from "../../services/apiClient";
+import { apiPost, resolveApiUrl } from "../../services/apiClient";
 
 function getCookie(name) {
   const prefix = `${name}=`;
@@ -12,7 +12,7 @@ function getCookie(name) {
 }
 
 async function getCsrfToken() {
-  await fetch("/api/csrf/", { credentials: "include" });
+  await fetch(resolveApiUrl("/api/csrf/"), { credentials: "include" });
   return getCookie("csrftoken");
 }
 
@@ -58,7 +58,7 @@ export default function AdminStudentDetails() {
     setError("");
     setNotFound(false);
     try {
-      const res = await fetch(`/api/admin/students/${id}/`, { credentials: "include" });
+      const res = await fetch(resolveApiUrl(`/api/admin/students/${id}/`), { credentials: "include" });
       if (res.status === 404) {
         setNotFound(true);
         setStudent(null);
@@ -88,7 +88,7 @@ export default function AdminStudentDetails() {
     setActionSuccess("");
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch(`/api/admin/students/${id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/students/${id}/`), {
         method: "PATCH",
         credentials: "include",
         headers: {
@@ -116,7 +116,7 @@ export default function AdminStudentDetails() {
     setActionSuccess("");
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch(`/api/admin/students/${id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/students/${id}/`), {
         method: "DELETE",
         credentials: "include",
         headers: {

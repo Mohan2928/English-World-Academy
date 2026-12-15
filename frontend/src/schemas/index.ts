@@ -1,4 +1,4 @@
-import { z, ZodSchema } from "zod";
+import { ZodSchema } from "zod";
 
 export * from "./auth";
 export * from "./enquiry";

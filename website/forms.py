@@ -4,96 +4,10 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.core.validators import RegexValidator
 
-from .models import Contact, Review, StudentProfile
+from .models import StudentProfile
 
 
 User = get_user_model()
-
-
-class ContactForm(forms.ModelForm):
-
-    class Meta:
-        model = Contact
-        fields = [
-            "full_name",
-            "email",
-            "phone",
-            "message",
-        ]
-
-        widgets = {
-            "full_name": forms.TextInput(
-                attrs={
-                    "class": "form-control",
-                    "placeholder": "Enter your full name",
-                }
-            ),
-            "email": forms.EmailInput(
-                attrs={
-                    "class": "form-control",
-                    "placeholder": "Enter your email address",
-                }
-            ),
-            "phone": forms.TextInput(
-                attrs={
-                    "class": "form-control",
-                    "placeholder": "Enter your phone number",
-                }
-            ),
-            "message": forms.Textarea(
-                attrs={
-                    "class": "form-control",
-                    "placeholder": "Write your message here...",
-                    "rows": 5,
-                }
-            ),
-        }
-
-        labels = {
-            "full_name": "Full Name",
-            "email": "Email Address",
-            "phone": "Phone Number",
-            "message": "Message",
-        }
-
-class ReviewForm(forms.ModelForm):
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Reversed so the pure-CSS star widget (row-reverse + sibling
-        # selectors) can highlight stars without any JavaScript.
-        self.fields["rating"].choices = [(5, 5), (4, 4), (3, 3), (2, 2), (1, 1)]
-
-    class Meta:
-        model = Review
-        fields = [
-            "name",
-            "rating",
-            "message",
-        ]
-
-        widgets = {
-            "name": forms.TextInput(
-                attrs={
-                    "class": "form-control",
-                    "placeholder": "Enter your name",
-                }
-            ),
-            "rating": forms.RadioSelect(),
-            "message": forms.Textarea(
-                attrs={
-                    "class": "form-control",
-                    "placeholder": "Share your experience with us...",
-                    "rows": 4,
-                }
-            ),
-        }
-
-        labels = {
-            "name": "Your Name",
-            "rating": "Your Rating",
-            "message": "Your Review",
-        }
 
 
 class StudentRegistrationForm(forms.Form):
@@ -174,33 +88,3 @@ class StudentRegistrationForm(forms.Form):
             email=self.cleaned_data["email"],
             phone=self.cleaned_data["phone"],
         )
-
-
-class StudentLoginForm(forms.Form):
-    email = forms.EmailField(
-        label="Email address",
-        max_length=150,
-        widget=forms.EmailInput(
-            attrs={"class": "form-control", "autocomplete": "email"}
-        ),
-    )
-    password = forms.CharField(
-        strip=False,
-        widget=forms.PasswordInput(
-            attrs={"class": "form-control", "autocomplete": "current-password"}
-        ),
-    )
-
-
-class StudentProfileForm(forms.ModelForm):
-    class Meta:
-        model = StudentProfile
-        fields = ["full_name", "phone"]
-        widgets = {
-            "full_name": forms.TextInput(
-                attrs={"class": "form-control", "autocomplete": "name"}
-            ),
-            "phone": forms.TextInput(
-                attrs={"class": "form-control", "autocomplete": "tel"}
-            ),
-        }

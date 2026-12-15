@@ -26,11 +26,26 @@ export default function WelcomeEnquiryModal() {
       // Ignore storage access errors
     }
 
+    // Do not interrupt visitors who are already interacting with the page
+    // (e.g. filling the review/feedback form): an auto-opened full-screen
+    // modal would swallow their next click.
+    const interacted = { current: false };
+    const markInteracted = () => {
+      interacted.current = true;
+    };
+    const events = ["pointerdown", "keydown", "wheel", "touchmove", "scroll"];
+    events.forEach((event) => window.addEventListener(event, markInteracted, { passive: true }));
+
     const timer = setTimeout(() => {
-      setIsOpen(true);
+      if (!interacted.current) {
+        setIsOpen(true);
+      }
     }, 800);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      events.forEach((event) => window.removeEventListener(event, markInteracted));
+    };
   }, []);
 
   const handleClose = () => {

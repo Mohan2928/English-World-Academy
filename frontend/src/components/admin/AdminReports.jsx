@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { resolveApiUrl } from "../../services/apiClient";
 
 export default function AdminReports() {
   const [activeTab, setActiveTab] = useState("overview"); // overview | students | courses | learning | enquiries_reviews
@@ -61,7 +62,7 @@ export default function AdminReports() {
 
     try {
       if (activeTab === "overview") {
-        const res = await fetch(`/api/admin/reports/overview/${qs}`, { credentials: "include" });
+        const res = await fetch(resolveApiUrl(`/api/admin/reports/overview/${qs}`), { credentials: "include" });
         if (!res.ok) throw new Error("Failed to load overview report.");
         setOverviewData(await res.json());
       } else if (activeTab === "students") {
@@ -71,7 +72,7 @@ export default function AdminReports() {
         if (studentSearch) studentQs.append("search", studentSearch);
         if (studentStatus !== "all") studentQs.append("status", studentStatus);
         const url = `/api/admin/reports/students/${studentQs.toString() ? `?${studentQs.toString()}` : ""}`;
-        const res = await fetch(url, { credentials: "include" });
+        const res = await fetch(resolveApiUrl(url), { credentials: "include" });
         if (!res.ok) throw new Error("Failed to load student reports.");
         setStudentsData(await res.json());
       } else if (activeTab === "courses") {
@@ -79,11 +80,11 @@ export default function AdminReports() {
         if (startDate) courseQs.append("start_date", startDate);
         if (endDate) courseQs.append("end_date", endDate);
         if (enrollmentStatus !== "all") courseQs.append("enrollment_status", enrollmentStatus);
-        const res = await fetch(`/api/admin/reports/courses/${courseQs.toString() ? `?${courseQs.toString()}` : ""}`, { credentials: "include" });
+        const res = await fetch(resolveApiUrl(`/api/admin/reports/courses/${courseQs.toString() ? `?${courseQs.toString()}` : ""}`), { credentials: "include" });
         if (!res.ok) throw new Error("Failed to load course reports.");
         setCoursesData(await res.json());
       } else if (activeTab === "learning") {
-        const res = await fetch(`/api/admin/reports/learning/${qs}`, { credentials: "include" });
+        const res = await fetch(resolveApiUrl(`/api/admin/reports/learning/${qs}`), { credentials: "include" });
         if (!res.ok) throw new Error("Failed to load learning reports.");
         setLearningData(await res.json());
       } else if (activeTab === "enquiries_reviews") {
@@ -92,7 +93,7 @@ export default function AdminReports() {
         if (endDate) erQs.append("end_date", endDate);
         if (enquiryStatus !== "all") erQs.append("enquiry_status", enquiryStatus);
         if (reviewStatus !== "all") erQs.append("review_status", reviewStatus);
-        const res = await fetch(`/api/admin/reports/enquiries-reviews/${erQs.toString() ? `?${erQs.toString()}` : ""}`, { credentials: "include" });
+        const res = await fetch(resolveApiUrl(`/api/admin/reports/enquiries-reviews/${erQs.toString() ? `?${erQs.toString()}` : ""}`), { credentials: "include" });
         if (!res.ok) throw new Error("Failed to load enquiries and reviews reports.");
         setEnquiriesReviewsData(await res.json());
       }
@@ -114,7 +115,7 @@ export default function AdminReports() {
       Object.entries(extraParams).forEach(([k, v]) => {
         if (v && v !== "all") params.append(k, v);
       });
-      const res = await fetch(`/api/admin/reports/export/?${params.toString()}`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/reports/export/?${params.toString()}`), {
         credentials: "include",
       });
       if (!res.ok) {

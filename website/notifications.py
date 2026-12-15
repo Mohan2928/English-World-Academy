@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 def _portal_base_url() -> str:
-    return (getattr(settings, "FRONTEND_BASE_URL", "") or "https://localhost:5173").rstrip("/")
+    return (getattr(settings, "FRONTEND_BASE_URL", "") or "http://localhost:5173").rstrip("/")
 
 
 def send_safe_email(

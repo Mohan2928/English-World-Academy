@@ -40,7 +40,7 @@ export default function Contact() {
             description="We'd love to hear from you. Contact us for course details or admission enquiries."
           />
           <div className="grid md:grid-cols-2 gap-6 items-start">
-            <div className="ewa-contact-info bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+             <div className="ewa-contact-info bg-white p-5 rounded-lg shadow-sm border border-gray-100">
               <div className="mb-4 overflow-hidden rounded-lg max-h-48">
                 <img
                   src="/images/contact.jpg"
@@ -49,25 +49,25 @@ export default function Contact() {
                   onError={(e) => { e.currentTarget.style.display = 'none'; }}
                 />
               </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">English World Academy</h3>
-              <p className="mb-3 text-gray-700">
+              <h3 className="text-lg font-bold text-gray-900 mb-2">English World Academy</h3>
+              <p className="mb-3 text-sm text-gray-700">
                 <strong className="block text-gray-900 mb-1">📍 Address:</strong>
                 #66 Srinivas Nilaya, Lingyat Bhavan, Near Kadamba PG,<br />
                 2nd Cross, Jay Nagar, Dharwad - 580001, Karnataka, India.
               </p>
-              <p className="mb-3 text-gray-700">
+              <p className="mb-3 text-sm text-gray-700">
                 <strong className="block text-gray-900 mb-1">📞 Phone / WhatsApp:</strong>
-                <a href="tel:+919606612772" className="text-blue-600 font-semibold hover:underline">+91 96066 12772</a>
-                <span className="block text-sm text-gray-500 mt-0.5">(Listed contact: 08105988716)</span>
+                <a href="tel:+919606612772" className="text-blue-600 font-semibold hover:underline text-sm">+91 96066 12772</a>
+                <span className="block text-xs text-gray-500 mt-0.5">(Listed contact: 08105988716)</span>
               </p>
-              <p className="text-gray-700">
+              <p className="text-sm text-gray-700">
                 <strong className="block text-gray-900 mb-1">🕒 Working Hours:</strong>
                 Monday to Saturday: 9:00 AM – 7:00 PM<br />
-                <span className="text-sm text-gray-500">Sunday: Closed</span>
+                <span className="text-xs text-gray-500">Sunday: Closed</span>
               </p>
             </div>
             <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-200 max-w-md w-full mx-auto md:mx-0">
-              <h3 className="text-lg font-bold text-gray-900 mb-3">Send Us a Message</h3>
+              <h3 className="text-base font-bold text-gray-900 mb-3">Send Us a Message</h3>
               <form onSubmit={submit} className="space-y-3">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Full Name</label>
@@ -78,7 +78,7 @@ export default function Contact() {
                     required
                     maxLength={100}
                     placeholder="Enter your full name"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-4 py-2 text-sm border-2 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
@@ -91,7 +91,7 @@ export default function Contact() {
                       onChange={update}
                       required
                       placeholder="you@example.com"
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                      className="w-full px-4 py-2 text-sm border-2 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
                     />
                   </div>
                   <div>
@@ -104,7 +104,7 @@ export default function Contact() {
                       required
                       maxLength={15}
                       placeholder="+91 96066 12772"
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                      className="w-full px-4 py-2 text-sm border-2 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -117,7 +117,7 @@ export default function Contact() {
                     onChange={update}
                     required
                     placeholder="Ask about spoken English courses, timings, fee details..."
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full px-4 py-2 text-sm border-2 border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none"
                   ></textarea>
                 </div>
                 {state.message && (
@@ -130,13 +130,15 @@ export default function Contact() {
                     {state.message}
                   </div>
                 )}
-                <button
-                  type="submit"
-                  disabled={state.loading}
-                  className="w-full py-2.5 px-6 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-md shadow transition duration-150 ease-in-out disabled:opacity-60 cursor-pointer"
-                >
-                  {state.loading ? "Sending Message..." : "Send Message"}
-                </button>
+                <div className="flex justify-start">
+                  <button
+                    type="submit"
+                    disabled={state.loading}
+                    className="w-full sm:w-auto max-w-[220px] py-3 px-7 bg-blue-600 hover:bg-blue-700 text-white text-base font-semibold rounded-lg shadow transition duration-150 ease-in-out disabled:opacity-60 cursor-pointer"
+                  >
+                    {state.loading ? "Sending Message..." : "Send Enquiry"}
+                  </button>
+                </div>
               </form>
               <div className="mt-3 pt-3 border-t border-gray-100 grid grid-cols-2 gap-2.5">
                 <a

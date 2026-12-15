@@ -9,6 +9,7 @@ const INITIAL_MESSAGE = {
   role: "assistant",
   text: "Hello! Ask me about English World Academy's public courses, published FAQs, or recent announcements.",
   showContactLink: false,
+  showCoursesLink: false,
 };
 
 export default function AcademyAssistant() {
@@ -61,6 +62,7 @@ export default function AcademyAssistant() {
       const data = await apiPost("/api/assistant/chat/", { message: trimmed });
       const needsContact =
         data?.source === "fallback" || data?.source === "policy_boundary";
+      const needsCoursesLink = data?.source === "course" || data?.source === "course_list";
       setMessages((prev) => [
         ...prev,
         {
@@ -71,6 +73,7 @@ export default function AcademyAssistant() {
               ? data.reply
               : "Please visit our Contact page for assistance.",
           showContactLink: needsContact,
+          showCoursesLink: needsCoursesLink,
         },
       ]);
     } catch (err) {
@@ -95,6 +98,7 @@ export default function AcademyAssistant() {
           role: "assistant",
           text: fallbackText,
           showContactLink: status !== 400,
+          showCoursesLink: false,
         },
       ]);
     } finally {
@@ -158,7 +162,28 @@ export default function AcademyAssistant() {
           </div>
 
           {/* Messages List */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/70">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/70" role="log" aria-live="polite" aria-relevant="additions">
+            {messages.length === 1 && (
+              <div className="flex flex-wrap gap-2" aria-label="Suggested questions">
+                {[
+                  "Which courses do you offer?",
+                  "Are classes offline or online?",
+                  "What are your working hours?",
+                ].map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => {
+                      setInput(prompt);
+                      setErrorMsg("");
+                    }}
+                    className="px-2.5 py-1.5 rounded-full border border-blue-200 bg-white text-xs font-semibold text-blue-800 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            )}
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -182,6 +207,15 @@ export default function AcademyAssistant() {
                     className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 underline underline-offset-2"
                   >
                     Visit Contact Page →
+                  </Link>
+                )}
+                {msg.showCoursesLink && (
+                  <Link
+                    to="/courses"
+                    onClick={() => setIsOpen(false)}
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 underline underline-offset-2"
+                  >
+                    Browse Public Courses →
                   </Link>
                 )}
               </div>
@@ -214,7 +248,7 @@ export default function AcademyAssistant() {
                 }}
                 maxLength={MAX_LENGTH}
                 disabled={loading}
-                placeholder="Ask about courses or FAQs..."
+                placeholder="Ask about courses, skills, or academy information..."
                 aria-label="Ask the Academy Assistant"
                 className="flex-1 min-w-0 px-3 py-2 text-sm border border-slate-300 rounded-xl text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-none disabled:bg-slate-100"
               />

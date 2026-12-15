@@ -1,4 +1,6 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import { ACADEMY_FOUNDED_YEAR } from "../../lib/academyInfo";
 
 export default function About() {
   return (
@@ -27,12 +29,12 @@ export default function About() {
               English World Academy empowers students, professionals and job seekers through practical English communication, interview preparation, personality development and confidence building.
             </p>
             <div className="hero-buttons mt-4 flex flex-wrap gap-3">
-              <a href="/courses" className="inline-flex items-center justify-center px-5 py-2 rounded-lg font-bold bg-yellow-500 hover:bg-yellow-400 text-gray-950 transition shadow-lg text-sm">
+              <Link to="/courses" className="inline-flex items-center justify-center px-5 py-2 rounded-lg font-bold bg-yellow-500 hover:bg-yellow-400 text-gray-950 transition shadow-lg text-sm">
                 Explore Courses
-              </a>
-              <a href="/contact" className="inline-flex items-center justify-center px-5 py-2 rounded-lg font-bold border-2 border-white/80 hover:bg-white hover:text-gray-900 text-white transition text-sm">
+              </Link>
+              <Link to="/contact" className="inline-flex items-center justify-center px-5 py-2 rounded-lg font-bold border-2 border-white/80 hover:bg-white hover:text-gray-900 text-white transition text-sm">
                 Contact Us
-              </a>
+              </Link>
             </div>
             <div className="hero-stats mt-5 grid grid-cols-3 gap-6 pt-4 border-t border-white/20 max-w-lg">
               <div className="hero-stat">
@@ -60,14 +62,14 @@ export default function About() {
               <span className="section-badge text-primary font-semibold">Our Story</span>
               <h2 className="section-title mt-3 text-3xl font-bold">A Journey Of <span>Learning &amp; Excellence</span></h2>
               <p className="mt-4 text-gray-700">
-                English World Academy was founded in 2019 with a vision of making English learning simple, practical and enjoyable.
+                English World Academy was founded in {ACADEMY_FOUNDED_YEAR} with a vision of making English learning simple, practical and enjoyable.
               </p>
               <p className="mt-2 text-gray-700">
                 We believe that confidence grows through speaking, practice and continuous encouragement. Every learner receives personal attention and practical training.
               </p>
               <div className="about-timeline mt-5 space-y-4">
                 <div className="about-timeline-item flex items-center">
-                  <div className="about-timeline-year w-16 font-bold">2019</div>
+                  <div className="about-timeline-year w-16 font-bold">{ACADEMY_FOUNDED_YEAR}</div>
                   <div className="about-timeline-content">Academy Established</div>
                 </div>
                 <div className="about-timeline-item flex items-center">
@@ -218,7 +220,7 @@ export default function About() {
             <h2 className="section-title mt-3 text-3xl font-bold">Ravi Pujara</h2>
             <h5 className="text-warning">Founder &amp; English Language Trainer</h5>
             <p className="mt-4 text-gray-700">
-              With a passion for teaching and empowering learners, Ravi Pujara founded English World Academy in 2019 to transform the way English is taught.
+              With a passion for teaching and empowering learners, Ravi Pujara founded English World Academy in {ACADEMY_FOUNDED_YEAR} to transform the way English is taught.
             </p>
             <p className="mt-2 text-gray-700">
               His vision is to make every learner confident, articulate and prepared for academic, professional and personal success.
@@ -233,11 +235,11 @@ export default function About() {
                 <p>Courses</p>
               </div>
               <div className="story-stat-card text-center">
-                <h3 className="text-2xl font-bold">2019</h3>
+                <h3 className="text-2xl font-bold">{ACADEMY_FOUNDED_YEAR}</h3>
                 <p>Since</p>
               </div>
             </div>
-            <a href="/contact" className="btn btn-warning btn-lg mt-4">Connect With Us</a>
+            <Link to="/contact" className="btn btn-warning btn-lg mt-4">Connect With Us</Link>
           </div>
         </div>
       </section>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { SectionHeading, Stars } from "../ui/Helpers";
 import { contactEnquirySchema, reviewSubmissionSchema, validateForm } from "../../schemas";
+import { ACADEMY_TRAINING_SINCE } from "../../lib/academyInfo";
 import {
   usePublicAnnouncements,
   usePublicBanners,
@@ -160,7 +161,7 @@ export default function Home() {
           {
             image: "/images/eng1.jpg",
             alt: "English World Academy classroom in Dharwad",
-            eyebrow: "English World Academy • Dharwad • Est. January 2020",
+            eyebrow: `English World Academy • Dharwad • Est. ${ACADEMY_TRAINING_SINCE}`,
             title: "Learn English. Speak with Confidence.",
             description:
               "Build your English communication and grammar skills through guided learning, regular practice and a supportive classroom environment.",
@@ -342,13 +343,13 @@ export default function Home() {
               src="/images/eng1.jpg"
               alt="Students and trainers at English World Academy, Jay Nagar, Dharwad"
             />
-            <div className="ewa-photo-caption">Established January 2020 • Dharwad</div>
+                <div className="ewa-photo-caption">Established {ACADEMY_TRAINING_SINCE} • Dharwad</div>
           </div>
           <div className="ewa-about-copy">
             <span className="ewa-eyebrow">About the Academy</span>
             <h2>English World Academy, Dharwad</h2>
             <p className="ewa-lead">
-              Established in January 2020 in Jay Nagar, Dharwad, English World Academy is dedicated to helping learners build strong Spoken English, English Grammar, and everyday communication skills.
+              Established in {ACADEMY_TRAINING_SINCE} in Jay Nagar, Dharwad, English World Academy is dedicated to helping learners build strong Spoken English, English Grammar, and everyday communication skills.
             </p>
             <p>
               Whether you are a beginner starting from the fundamentals or an advanced learner refining fluency for career and academic goals, our offline classroom programs combine guided mentoring, regular practice, structured learning materials, and supportive evaluation.
@@ -358,7 +359,7 @@ export default function Home() {
                 <strong className="block text-blue-700 text-sm font-bold uppercase tracking-wide">
                   Established
                 </strong>
-                <span className="text-slate-800 font-semibold text-base">January 2020</span>
+                <span className="text-slate-800 font-semibold text-base">{ACADEMY_TRAINING_SINCE}</span>
               </div>
               <div className="p-4 rounded-xl bg-white border border-blue-100 shadow-sm">
                 <strong className="block text-blue-700 text-sm font-bold uppercase tracking-wide">
@@ -370,7 +371,7 @@ export default function Home() {
             <div className="mt-6">
               <Link
                 to="/about"
-                className="inline-flex items-center gap-2 text-blue-700 font-semibold hover:text-blue-800 underline underline-offset-4"
+                className="inline-flex items-center gap-2 text-sm text-blue-700 font-semibold hover:text-blue-800 underline underline-offset-4"
               >
                 Learn more about our academy →
               </Link>
@@ -545,22 +546,22 @@ export default function Home() {
             title="Academy Gallery"
             description="Genuine moments from classroom sessions and communication activities at our Dharwad center."
           />
-          <div className="flex flex-wrap justify-center gap-6">
+          <div className="flex flex-wrap justify-center gap-4">
             {galleryImages.map((img) => (
-<button
-  key={img.id || img.src}
-  type="button"
-  onClick={() => setLightboxImage(img)}
-  className="group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-blue-100 bg-white transition cursor-pointer text-left"
->
-  <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
-    <img
-      src={img.src}
-      alt={img.alt}
-      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-    />
-  </div>
-</button>
+              <button
+                key={img.id || img.src}
+                type="button"
+                onClick={() => setLightboxImage(img)}
+                className="group rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-blue-100 bg-white transition cursor-pointer text-left max-w-xs flex-1 flex-shrink-0"
+              >
+                <div className="aspect-[3/2] w-full overflow-hidden bg-slate-100">
+                  <img
+                    src={img.src}
+                    alt={img.alt}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+              </button>
             ))}
           </div>
           <div className="mt-10 text-center">

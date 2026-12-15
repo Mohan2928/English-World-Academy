@@ -26,6 +26,8 @@ def env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
 
+# DEBUG defaults to False (production-safe). Local development explicitly
+# opts in via DJANGO_DEBUG=true/1/yes/on in .env; production must not set it.
 DEBUG = env_bool("DJANGO_DEBUG", False)
 _development_secret = "django-insecure-local-development-only-change-before-deployment"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", _development_secret)
@@ -90,7 +92,9 @@ ROOT_URLCONF = "academy.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "website" / "templates"],
+        "DIRS": [
+            BASE_DIR / "academy" / "templates",
+        ],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -178,7 +182,6 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "/static/"
-STATICFILES_DIRS = [BASE_DIR / "website" / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "/media/"
@@ -207,8 +210,9 @@ if env_bool("DJANGO_SECURE_PROXY_SSL_HEADER", False) or USE_X_FORWARDED_HOST:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-LOGIN_URL = "student_login"
-LOGIN_REDIRECT_URL = "student_dashboard"
+# React SPA routes (Django no longer serves HTML pages for students).
+LOGIN_URL = "/login"
+LOGIN_REDIRECT_URL = "/dashboard"
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -265,7 +269,7 @@ EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@englishworldacademy.com")
 ACADEMY_ADMIN_EMAIL = os.getenv("ACADEMY_ADMIN_EMAIL", "")
-FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "https://localhost:5173" if DEBUG else "")
+FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "http://localhost:5173" if DEBUG else "")
 
 
 # Fail fast if required database credentials are missing in production.

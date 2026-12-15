@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
 export default function ChangePassword({ forced = false }) {
@@ -135,13 +135,13 @@ export default function ChangePassword({ forced = false }) {
               />
                <label htmlFor="agree_terms_activation" className="text-sm text-gray-600 leading-snug cursor-pointer select-none">
                 I have read and agree to the{" "}
-                <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:underline">
+                <Link to="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:underline">
                   Terms &amp; Conditions
-                </a>{" "}
+                </Link>{" "}
                 and{" "}
-                <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:underline">
+                <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-600 hover:underline">
                   Privacy Policy
-                </a>
+                </Link>
                 .
               </label>
             </div>

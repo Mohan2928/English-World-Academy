@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { resolveApiUrl } from "../../services/apiClient";
 
 export default function CourseMaterialsModal({ courseId, courseName, onClose }) {
   const [materials, setMaterials] = useState([]);
@@ -12,7 +13,7 @@ export default function CourseMaterialsModal({ courseId, courseName, onClose }) 
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/students/courses/${courseId}/materials/`, {
+      const res = await fetch(resolveApiUrl(`/api/students/courses/${courseId}/materials/`), {
         credentials: "include",
       });
       if (!res.ok) {

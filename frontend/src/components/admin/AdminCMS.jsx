@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { resolveApiUrl } from "../../services/apiClient";
 
 function getCookie(name) {
   const prefix = `${name}=`;
@@ -10,7 +11,7 @@ function getCookie(name) {
 }
 
 async function getCsrfToken() {
-  await fetch("/api/csrf/", { credentials: "include" });
+  await fetch(resolveApiUrl("/api/csrf/"), { credentials: "include" });
   return getCookie("csrftoken");
 }
 
@@ -30,7 +31,7 @@ export default function AdminCMS() {
   const fetchCMSData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/admin/${activeTab}/`, { credentials: "include" });
+      const res = await fetch(resolveApiUrl(`/api/admin/${activeTab}/`), { credentials: "include" });
       if (res.ok) {
         const data = await res.json();
         setItems(Array.isArray(data) ? data : []);
@@ -51,7 +52,7 @@ export default function AdminCMS() {
   const handleTogglePublish = async (item) => {
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch(`/api/admin/${activeTab}/${item.id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/${activeTab}/${item.id}/`), {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
@@ -69,7 +70,7 @@ export default function AdminCMS() {
     if (!window.confirm(`Are you sure you want to delete '${item.title || item.question}'?`)) return;
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch(`/api/admin/${activeTab}/${item.id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/${activeTab}/${item.id}/`), {
         method: "DELETE",
         credentials: "include",
         headers: { "X-CSRFToken": csrf },
@@ -111,7 +112,7 @@ export default function AdminCMS() {
         ? `/api/admin/${activeTab}/${editingItem.id}/`
         : `/api/admin/${activeTab}/`;
 
-      const res = await fetch(url, {
+      const res = await fetch(resolveApiUrl(url), {
         method,
         credentials: "include",
         headers,

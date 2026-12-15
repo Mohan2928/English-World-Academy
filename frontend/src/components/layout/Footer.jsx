@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { ACADEMY_TRAINING_SINCE } from "../../lib/academyInfo";
 
 export default function Footer({ onOpenDemo }) {
   return (
@@ -24,7 +25,7 @@ export default function Footer({ onOpenDemo }) {
               </div>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed m-0">
-              Practical Spoken English, English Grammar, and communication skills training since January 2020 with personal mentoring and structured classroom batches.
+              Practical Spoken English, English Grammar, and communication skills training since {ACADEMY_TRAINING_SINCE} with personal mentoring and structured classroom batches.
             </p>
             <p className="text-xs text-slate-400 leading-relaxed m-0">
               #66 Srinivas Nilaya, Lingyat Bhavan, Near Kadamba PG, 2nd Cross, Jay Nagar, Dharwad - 580001.
@@ -33,36 +34,36 @@ export default function Footer({ onOpenDemo }) {
 
           {/* 2. Quick Links */}
           <div>
-            <h3 className="font-bold text-base text-white mb-4">Quick Links</h3>
+            <h3 className="!text-white font-bold text-base mb-4">Quick Links</h3>
             <ul className="space-y-2.5 text-sm list-none p-0 m-0">
-              <li><Link to="/" className="text-slate-300 hover:text-white transition">Home</Link></li>
-              <li><Link to="/about" className="text-slate-300 hover:text-white transition">About Us</Link></li>
-              <li><Link to="/courses" className="text-slate-300 hover:text-white transition">All 8 Courses</Link></li>
-              <li><Link to="/gallery" className="text-slate-300 hover:text-white transition">Academy Gallery</Link></li>
-              <li><Link to="/contact" className="text-slate-300 hover:text-white transition">Contact &amp; Location</Link></li>
+              <li><Link to="/" className="text-slate-200 hover:text-[#facc15] transition">Home</Link></li>
+              <li><Link to="/about" className="text-slate-200 hover:text-[#facc15] transition">About Us</Link></li>
+              <li><Link to="/courses" className="text-slate-200 hover:text-[#facc15] transition">All 8 Courses</Link></li>
+              <li><Link to="/gallery" className="text-slate-200 hover:text-[#facc15] transition">Academy Gallery</Link></li>
+              <li><Link to="/contact" className="text-slate-200 hover:text-[#facc15] transition">Contact &amp; Location</Link></li>
             </ul>
           </div>
 
           {/* 3. Official Programs */}
           <div>
-            <h3 className="font-bold text-base text-white mb-4">Official Programs</h3>
+            <h3 className="!text-white font-bold text-base mb-4">Official Programs</h3>
             <ul className="space-y-2.5 text-sm list-none p-0 m-0">
-              <li><Link to="/courses" className="text-slate-300 hover:text-white transition">Banking &amp; SSC English</Link></li>
-              <li><Link to="/courses" className="text-slate-300 hover:text-white transition">Government &amp; State Exams</Link></li>
-              <li><Link to="/courses" className="text-slate-300 hover:text-white transition">Spoken English for Kids</Link></li>
-              <li><Link to="/courses" className="text-slate-300 hover:text-white transition">Spoken English &amp; Fluency</Link></li>
-              <li><Link to="/courses" className="text-slate-300 hover:text-white transition">Interview &amp; Personality</Link></li>
+              <li><Link to="/courses" className="text-slate-200 hover:text-[#facc15] transition">Banking &amp; SSC English</Link></li>
+              <li><Link to="/courses" className="text-slate-200 hover:text-[#facc15] transition">Government &amp; State Exams</Link></li>
+              <li><Link to="/courses" className="text-slate-200 hover:text-[#facc15] transition">Spoken English for Kids</Link></li>
+              <li><Link to="/courses" className="text-slate-200 hover:text-[#facc15] transition">Spoken English &amp; Fluency</Link></li>
+              <li><Link to="/courses" className="text-slate-200 hover:text-[#facc15] transition">Interview &amp; Personality</Link></li>
             </ul>
           </div>
 
           {/* 4. Learning Resources & Actions */}
           <div>
-            <h3 className="font-bold text-base text-white mb-4">Learning &amp; Support</h3>
+            <h3 className="!text-white font-bold text-base mb-4">Learning &amp; Support</h3>
             <ul className="space-y-2.5 text-sm list-none p-0 m-0 mb-4">
-              <li><Link to="/login" className="text-blue-300 hover:text-white transition font-semibold">Student Portal Login</Link></li>
-              <li><Link to="/register" className="text-slate-300 hover:text-white transition">Offline Admission Guide</Link></li>
-              <li><Link to="/privacy" className="text-slate-300 hover:text-white transition">Privacy Policy</Link></li>
-              <li><Link to="/terms" className="text-slate-300 hover:text-white transition">Terms &amp; Conditions</Link></li>
+              <li><Link to="/login" className="text-slate-200 hover:text-[#facc15] transition font-semibold">Student Portal Login</Link></li>
+              <li><Link to="/register" className="text-slate-200 hover:text-[#facc15] transition">Offline Admission Guide</Link></li>
+              <li><Link to="/privacy" className="text-slate-200 hover:text-[#facc15] transition">Privacy Policy</Link></li>
+              <li><Link to="/terms" className="text-slate-200 hover:text-[#facc15] transition">Terms &amp; Conditions</Link></li>
             </ul>
             <div className="flex flex-wrap gap-2">
               <button
@@ -85,16 +86,16 @@ export default function Footer({ onOpenDemo }) {
         </div>
 
         {/* Bottom Copyright & Legal */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white">
           <p className="m-0">
             © {new Date().getFullYear()} English World Academy, Dharwad. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
-            <a href="tel:+919606612772" className="hover:text-white transition">+91 96066 12772</a>
-            <span>•</span>
-            <Link to="/privacy" className="hover:text-white transition">Privacy Policy</Link>
-            <span>•</span>
-            <Link to="/terms" className="hover:text-white transition">Terms &amp; Conditions</Link>
+            <a href="tel:+919606612772" className="text-white hover:text-amber-300 transition">+91 96066 12772</a>
+            <span className="text-slate-500">•</span>
+            <Link to="/privacy" className="text-white hover:text-amber-300 transition">Privacy Policy</Link>
+            <span className="text-slate-500">•</span>
+            <Link to="/terms" className="text-white hover:text-amber-300 transition">Terms &amp; Conditions</Link>
           </div>
         </div>
       </div>

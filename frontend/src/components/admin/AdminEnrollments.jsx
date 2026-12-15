@@ -1,5 +1,6 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { useAdminEnrollments, useAdminCourses, useAdminStudents, queryKeys } from "../../hooks/queries";
+import { resolveApiUrl } from "../../services/apiClient";
 import { useQueryClient } from "@tanstack/react-query";
 
 function getCookie(name) {
@@ -12,7 +13,7 @@ function getCookie(name) {
 }
 
 async function getCsrfToken() {
-  await fetch("/api/csrf/", { credentials: "include" });
+  await fetch(resolveApiUrl("/api/csrf/"), { credentials: "include" });
   return getCookie("csrftoken");
 }
 
@@ -39,17 +40,35 @@ export default function AdminEnrollments() {
 
   const [assignOpen, setAssignOpen] = useState(false);
   const [assignStudentId, setAssignStudentId] = useState("");
+  const [assignStudentSearch, setAssignStudentSearch] = useState("");
+  const [debouncedStudentSearch, setDebouncedStudentSearch] = useState("");
+  const [assignStudentDropdownOpen, setAssignStudentDropdownOpen] = useState(false);
+  const [selectedAssignStudentObj, setSelectedAssignStudentObj] = useState(null);
   const [assignCourseId, setAssignCourseId] = useState("");
   const [assignRemarks, setAssignRemarks] = useState("");
   const [assigning, setAssigning] = useState(false);
   const [assignError, setAssignError] = useState("");
 
-  // TanStack Query for courses & active students list options
+  // Type-to-search: wait 300ms after the admin stops typing, then search the API.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedStudentSearch(assignStudentSearch.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [assignStudentSearch]);
+
+  // TanStack Query for courses & searchable active-students options
   const { data: courses = [] } = useAdminCourses();
-  const { data: studentsData } = useAdminStudents({ is_active: "true", page: 1 });
+  const { data: studentsData, isFetching: studentsFetching } = useAdminStudents({
+    is_active: "true",
+    page: 1,
+    page_size: 20,
+    search: debouncedStudentSearch || undefined,
+  });
   const activeStudents = studentsData?.results || [];
   const activeCourses = courses.filter((c) => c.is_active !== false);
-  const selectedAssignStudent = activeStudents.find((s) => String(s.id) === String(assignStudentId));
+  const selectedAssignStudent =
+    selectedAssignStudentObj || activeStudents.find((s) => String(s.id) === String(assignStudentId));
   const selectedAssignCourse = activeCourses.find((c) => String(c.id) === String(assignCourseId));
 
   // TanStack Query for paginated enrollments
@@ -75,7 +94,7 @@ export default function AdminEnrollments() {
     setDetailLoading(true);
     setDetailError("");
     try {
-      const res = await fetch(`/api/admin/enrollments/${id}/`, { credentials: "include" });
+      const res = await fetch(resolveApiUrl(`/api/admin/enrollments/${id}/`), { credentials: "include" });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.detail || "Unable to load enrollment details.");
@@ -134,6 +153,10 @@ export default function AdminEnrollments() {
     setActionError("");
     setActionSuccess("");
     setAssignStudentId("");
+    setAssignStudentSearch("");
+    setDebouncedStudentSearch("");
+    setAssignStudentDropdownOpen(false);
+    setSelectedAssignStudentObj(null);
     setAssignCourseId("");
     setAssignRemarks("");
     setAssignOpen(true);
@@ -142,7 +165,23 @@ export default function AdminEnrollments() {
   const closeAssignModal = () => {
     if (assigning) return;
     setAssignOpen(false);
+    setAssignStudentDropdownOpen(false);
     setAssignError("");
+  };
+
+  const handleAssignStudentSearchChange = (e) => {
+    // Typing a new search invalidates any previously picked student.
+    setAssignStudentSearch(e.target.value);
+    setAssignStudentId("");
+    setSelectedAssignStudentObj(null);
+    setAssignStudentDropdownOpen(true);
+  };
+
+  const selectAssignStudent = (student) => {
+    setAssignStudentId(String(student.id));
+    setSelectedAssignStudentObj(student);
+    setAssignStudentSearch(`${student.full_name} (${student.email})`);
+    setAssignStudentDropdownOpen(false);
   };
 
   const handleAssignSubmit = async (e) => {
@@ -166,7 +205,7 @@ export default function AdminEnrollments() {
     setActionSuccess("");
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch("/api/admin/enrollments/", {
+      const res = await fetch(resolveApiUrl("/api/admin/enrollments/"), {
         method: "POST",
         credentials: "include",
         headers: {
@@ -213,7 +252,7 @@ export default function AdminEnrollments() {
     setActionSuccess("");
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch(`/api/admin/enrollments/${id}/`, {
+      const res = await fetch(resolveApiUrl(`/api/admin/enrollments/${id}/`), {
         method: "PATCH",
         credentials: "include",
         headers: {
@@ -700,23 +739,65 @@ export default function AdminEnrollments() {
               )}
 
               <div>
-                <label htmlFor="assign-student-select" className="block text-xs font-semibold text-gray-700 mb-1">
+                <label htmlFor="assign-student-search" className="block text-xs font-semibold text-gray-700 mb-1">
                   Select Student
                 </label>
-                <select
-                  id="assign-student-select"
-                  value={assignStudentId}
-                  onChange={(e) => setAssignStudentId(e.target.value)}
-                  required
-                  className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none"
-                >
-                  <option value="">-- Choose an active student --</option>
-                  {activeStudents.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.full_name} ({s.email})
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <input
+                    id="assign-student-search"
+                    type="text"
+                    role="combobox"
+                    aria-expanded={assignStudentDropdownOpen}
+                    aria-controls="assign-student-options"
+                    autoComplete="off"
+                    value={assignStudentSearch}
+                    onChange={handleAssignStudentSearchChange}
+                    onFocus={() => setAssignStudentDropdownOpen(true)}
+                    onBlur={() => setAssignStudentDropdownOpen(false)}
+                    placeholder="Type a student name, email, or phone to search…"
+                    className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 focus:outline-none"
+                  />
+                  {assignStudentDropdownOpen && (
+                    <ul
+                      id="assign-student-options"
+                      role="listbox"
+                      className="absolute z-10 mt-1 w-full max-h-56 overflow-y-auto bg-white border border-gray-300 rounded-lg shadow-lg py-1"
+                    >
+                      {studentsFetching ? (
+                        <li className="px-3 py-2.5 text-sm text-gray-500">Searching students…</li>
+                      ) : activeStudents.length === 0 ? (
+                        <li className="px-3 py-2.5 text-sm text-gray-500">
+                          No active students match “{assignStudentSearch.trim()}”.
+                        </li>
+                      ) : (
+                        activeStudents.map((s) => (
+                          <li key={s.id}>
+                            <button
+                              type="button"
+                              role="option"
+                              aria-selected={String(s.id) === String(assignStudentId)}
+                              // onMouseDown fires before the input's onBlur closes the list.
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                selectAssignStudent(s);
+                              }}
+                              className="w-full text-left px-3 py-2.5 text-sm text-gray-900 hover:bg-blue-50 cursor-pointer"
+                            >
+                              <span className="font-medium">{s.full_name}</span>{" "}
+                              <span className="text-gray-500">
+                                ({s.email}
+                                {s.phone ? ` • ${s.phone}` : ""})
+                              </span>
+                            </button>
+                          </li>
+                        ))
+                      )}
+                    </ul>
+                  )}
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  Search loads active students from the server as you type — no 100-student limit.
+                </p>
               </div>
 
               <div>
