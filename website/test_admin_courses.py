@@ -335,3 +335,37 @@ class AdminCourseManagementTests(TestCase):
         self.client.patch(reverse("api_admin_course_detail", kwargs={"pk": int_id}), data={"is_active": False}, content_type="application/json")
         self.client.force_login(self.student_user)
         self.assertEqual(len(self.client.get(reverse("api_learning_grammar_list")).json()), 0)
+
+    # 11. Inactive public course is hidden from the public API
+    def test_11_inactive_public_course_hidden_from_public_api(self):
+        active_public = Course.objects.create(
+            name="Active Public Course",
+            description="Currently enrollable public course.",
+            duration="8 Weeks",
+            fee=Decimal("4500.00"),
+            category=Course.Category.SPOKEN_ENGLISH,
+            is_active=True,
+            is_public=True,
+        )
+        inactive_public = Course.objects.create(
+            name="Inactive Public Course",
+            description="Deactivated public course.",
+            duration="8 Weeks",
+            fee=Decimal("4500.00"),
+            category=Course.Category.SPOKEN_ENGLISH,
+            is_active=False,
+            is_public=True,
+        )
+
+        res_list = self.client.get(reverse("api_courses"))
+        self.assertEqual(res_list.status_code, 200)
+        public_names = [c["name"] for c in res_list.json()]
+        self.assertIn("Active Public Course", public_names)
+        self.assertNotIn("Inactive Public Course", public_names)
+
+        self.assertEqual(
+            self.client.get(reverse("api_course_detail", kwargs={"pk": active_public.id})).status_code, 200
+        )
+        self.assertEqual(
+            self.client.get(reverse("api_course_detail", kwargs={"pk": inactive_public.id})).status_code, 404
+        )

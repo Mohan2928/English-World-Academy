@@ -188,6 +188,52 @@ class Module6ModerationAndGalleryTests(TestCase):
         self.assertFalse(Review.objects.filter(id=review.id).exists())
 
     # =========================================================================
+    # Public Review Submission Tests
+    # =========================================================================
+
+    def test_public_review_submission_saves_review_pending_approval(self):
+        """Unauthenticated POST to the public submit endpoint saves the review unapproved."""
+        res = self.client.post(
+            reverse("api_review_create"),
+            data={
+                "name": "Asha Student",
+                "rating": 5,
+                "message": "The speaking practice helped me gain confidence.",
+            },
+        )
+        self.assertEqual(res.status_code, 201)
+
+        review = Review.objects.get()
+        self.assertEqual(review.name, "Asha Student")
+        self.assertEqual(review.rating, 5)
+        self.assertEqual(review.message, "The speaking practice helped me gain confidence.")
+        self.assertFalse(review.approved)
+        self.assertFalse(res.json()["approved"])
+
+    def test_public_review_submission_invalid_data_rejected_and_saves_nothing(self):
+        """Out-of-range rating and missing required fields return 400 and save nothing."""
+        res_bad_rating = self.client.post(
+            reverse("api_review_create"),
+            data={
+                "name": "Asha Student",
+                "rating": 9,
+                "message": "The speaking practice helped me gain confidence.",
+            },
+        )
+        self.assertEqual(res_bad_rating.status_code, 400)
+
+        res_missing_name = self.client.post(
+            reverse("api_review_create"),
+            data={
+                "rating": 5,
+                "message": "The speaking practice helped me gain confidence.",
+            },
+        )
+        self.assertEqual(res_missing_name.status_code, 400)
+
+        self.assertEqual(Review.objects.count(), 0)
+
+    # =========================================================================
     # Gallery Management Tests
     # =========================================================================
 

@@ -147,6 +147,18 @@ class StudentPortalFunctionalAuditTests(TestCase):
         after_logout_res = self.client.get(reverse("api_student_me"))
         self.assertIn(after_logout_res.status_code, [401, 403])
 
+    def test_student_logout_get_not_allowed(self):
+        self.create_student_account()
+        login_res = self.client.post(
+            reverse("api_student_login"),
+            {"email": "audit_student@example.com", "password": "StrongStudentPass!99"},
+            content_type="application/json",
+        )
+        self.assertEqual(login_res.status_code, 200)
+
+        logout_get_response = self.client.get(reverse("api_student_logout"))
+        self.assertEqual(logout_get_response.status_code, 405)
+
     # 7. Student profile update using PATCH
     def test_07_student_profile_update_using_patch(self):
         self.create_student_account()
@@ -236,6 +248,27 @@ class StudentPortalFunctionalAuditTests(TestCase):
         self.assertEqual(history[0]["course_category"], "Spoken English")
         self.assertEqual(history[0]["status"], "pending")
         self.assertIn("enrolled_at", history[0])
+
+    def test_student_cannot_enroll_in_inactive_course(self):
+        profile = self.create_student_account()
+        login_res = self.client.post(
+            reverse("api_student_login"),
+            {"email": "audit_student@example.com", "password": "StrongStudentPass!99"},
+            content_type="application/json",
+        )
+        self.assertEqual(login_res.status_code, 200)
+
+        enroll_url = reverse("api_course_enroll", kwargs={"pk": self.inactive_course.pk})
+        enroll_response = self.client.post(
+            enroll_url,
+            {"course": self.inactive_course.pk},
+            content_type="application/json",
+        )
+        self.assertIn(enroll_response.status_code, [400, 404])
+        self.assertFalse(
+            CourseEnrollment.objects.filter(student=profile, course=self.inactive_course).exists()
+        )
+        self.assertEqual(CourseEnrollment.objects.filter(student=profile).count(), 0)
 
     # 11. CSRF protection and session cookies
     def test_11_csrf_protection_and_session_cookies(self):

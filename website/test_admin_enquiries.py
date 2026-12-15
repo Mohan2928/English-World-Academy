@@ -341,3 +341,32 @@ class AdminEnquiriesAPITests(TestCase):
         self.assertEqual(res_bad_name.status_code, 400)
         self.assertIn("full_name", res_bad_name.json())
 
+    # 12. Public contact submission without a CSRF token is rejected
+    def test_12_public_contact_submission_without_csrf_token_rejected(self):
+        csrf_client = Client(enforce_csrf_checks=True)
+        res = csrf_client.post(reverse("api_contact"), data={
+            "full_name": "No Token Visitor",
+            "email": "csrf-no-token@example.com",
+            "phone": "+919876543219",
+            "message": "Interested in Spoken English classes",
+        })
+        self.assertEqual(res.status_code, 403)
+        self.assertFalse(Contact.objects.filter(email="csrf-no-token@example.com").exists())
+
+    # 13. Valid public contact submission saves every submitted field exactly
+    def test_13_valid_contact_submission_saves_exact_fields(self):
+        payload = {
+            "full_name": "Exact Fields Visitor",
+            "email": "exact-fields@example.com",
+            "phone": "+919876543219",
+            "message": "Please share details about the Spoken English course.",
+        }
+        res = self.client.post(reverse("api_contact"), data=payload)
+        self.assertEqual(res.status_code, 201)
+
+        contact = Contact.objects.get(email="exact-fields@example.com")
+        self.assertEqual(contact.full_name, "Exact Fields Visitor")
+        self.assertEqual(contact.email, "exact-fields@example.com")
+        self.assertEqual(contact.phone, "+919876543219")
+        self.assertEqual(contact.message, "Please share details about the Spoken English course.")
+
