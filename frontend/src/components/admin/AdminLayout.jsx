@@ -106,7 +106,7 @@ export default function AdminLayout() {
                 return (
                   <div
                     key={item.to}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-500 cursor-not-allowed"
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 cursor-not-allowed"
                     title={`Scheduled for ${item.module}`}
                   >
                     <div className="flex items-center gap-2.5">
@@ -145,7 +145,7 @@ export default function AdminLayout() {
           <div className="p-4 border-t border-gray-700 text-xs text-gray-400 space-y-1">
             <p className="font-semibold text-gray-300">English World Academy</p>
             <p className="text-sm">Dharwad, Karnataka</p>
-            <p className="text-sm text-gray-500 pt-1">Phase 4 Management Engine</p>
+            <p className="text-sm text-gray-400 pt-1">Phase 4 Management Engine</p>
           </div>
         </aside>
 

@@ -113,7 +113,7 @@ export default function AdminReviews() {
       stars.push(
         <i
           key={i}
-          className={`bi ${i <= rating ? "bi-star-fill text-amber-400" : "bi-star text-gray-600"}`}
+          className={`bi ${i <= rating ? "bi-star-fill text-amber-400" : "bi-star text-gray-400"}`}
         ></i>
       );
     }
@@ -178,9 +178,9 @@ export default function AdminReviews() {
         </div>
       ) : reviews.length === 0 ? (
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-12 text-center text-gray-400">
-          <i className="bi bi-chat-square-quote text-4xl mb-3 inline-block text-gray-600"></i>
+          <i className="bi bi-chat-square-quote text-4xl mb-3 inline-block text-gray-400"></i>
           <p className="text-base font-semibold text-gray-300">No reviews found</p>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-gray-400 mt-1">
             {searchTerm || statusFilter
               ? "Try adjusting your search or status filter."
               : "No student reviews have been submitted yet."}
@@ -235,7 +235,7 @@ export default function AdminReviews() {
 
               {/* Footer: Date & Action Controls */}
               <div className="pt-3 border-t border-gray-700/60 flex items-center justify-between gap-2">
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-gray-400">
                   {review.created_at
                     ? new Date(review.created_at).toLocaleDateString("en-IN", {
                         year: "numeric",

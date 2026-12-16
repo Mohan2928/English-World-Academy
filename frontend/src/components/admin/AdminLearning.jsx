@@ -458,7 +458,7 @@ export default function AdminLearning() {
                             {att.is_fully_evaluated ? "View / Edit Marks" : "Evaluate Written"}
                           </button>
                         ) : (
-                          <span className="text-sm text-gray-500">Auto-graded</span>
+                          <span className="text-sm text-gray-400">Auto-graded</span>
                         )}
                       </td>
                     </tr>
@@ -466,7 +466,7 @@ export default function AdminLearning() {
                   })}
                   {items.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-gray-500">
+                      <td colSpan={8} className="py-8 text-center text-gray-400">
                         No student quiz attempts recorded yet.
                       </td>
                     </tr>
@@ -538,7 +538,7 @@ export default function AdminLearning() {
                   ))}
                   {items.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-500">
+                      <td colSpan={6} className="py-8 text-center text-gray-400">
                         No items created yet. Click "Add New Content" above to create one.
                       </td>
                     </tr>
@@ -943,7 +943,7 @@ export default function AdminLearning() {
                   </div>
                   <p className="text-base font-semibold text-white">{w.prompt}</p>
                   <div className="p-3 rounded-lg bg-gray-800 border border-gray-700 text-sm text-gray-200 whitespace-pre-wrap">
-                    {w.student_answer || <span className="italic text-gray-500">No answer submitted</span>}
+                    {w.student_answer || <span className="italic text-gray-400">No answer submitted</span>}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>

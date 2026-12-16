@@ -85,7 +85,7 @@ export default function AdminLogin() {
               Admin Username or Email
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
+              <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
                 <i className="bi bi-person-fill"></i>
               </span>
               <input
@@ -94,7 +94,7 @@ export default function AdminLogin() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="admin username"
-                className="w-full pl-10 pr-3 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-500 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none"
+                className="w-full pl-10 pr-3 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-400 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none"
               />
             </div>
           </div>
@@ -104,7 +104,7 @@ export default function AdminLogin() {
               Security Password
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
+              <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
                 <i className="bi bi-shield-lock-fill"></i>
               </span>
               <input
@@ -113,7 +113,7 @@ export default function AdminLogin() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="w-full pl-10 pr-10 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-500 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none"
+                className="w-full pl-10 pr-10 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-400 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none"
               />
               <button
                 type="button"
@@ -155,7 +155,7 @@ export default function AdminLogin() {
         </form>
 
         <div className="pt-4 border-t border-gray-700/80 text-center text-xs text-gray-400 space-y-2">
-          <p className="flex items-center justify-center gap-1.5 text-gray-500">
+          <p className="flex items-center justify-center gap-1.5 text-gray-400">
             <i className="bi bi-shield-check text-green-500"></i> Role-Based Access Control Active
           </p>
           <p>

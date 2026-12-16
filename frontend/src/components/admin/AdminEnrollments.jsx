@@ -349,13 +349,13 @@ export default function AdminEnrollments() {
 
       <form onSubmit={handleSearchSubmit} className="flex flex-col lg:flex-row gap-3">
         <div className="relative flex-1">
-          <i className="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"></i>
+          <i className="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
           <input
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by student name, email, or course"
-            className="w-full pl-10 pr-3 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-500 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none"
+            className="w-full pl-10 pr-3 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-400 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -441,9 +441,9 @@ export default function AdminEnrollments() {
         </div>
       ) : enrollments.length === 0 ? (
         <div className="py-16 text-center bg-gray-800/50 border border-gray-700 rounded-xl">
-          <i className="bi bi-inbox text-4xl text-gray-500 mb-3 block"></i>
+          <i className="bi bi-inbox text-4xl text-gray-400 mb-3 block"></i>
           <p className="text-gray-300 font-semibold">No enrollment requests found.</p>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-gray-400 text-sm mt-1">
             {search || statusFilter || courseFilter ? "Try adjusting your filters or search." : "Enrollment requests will appear here."}
           </p>
         </div>
@@ -472,7 +472,7 @@ export default function AdminEnrollments() {
                     <td className="px-4 py-3 text-gray-400 text-xs">{formatDate(enr.enrolled_at)}</td>
                     <td className="px-4 py-3"><span className={statusBadge(enr.status)}>{enr.status}</span></td>
                     <td className="px-4 py-3 text-gray-300 text-xs max-w-[200px] truncate">
-                      {enr.admin_remarks || <span className="text-gray-500">—</span>}
+                      {enr.admin_remarks || <span className="text-gray-400">—</span>}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">
@@ -518,9 +518,9 @@ export default function AdminEnrollments() {
                   <span className={statusBadge(enr.status)}>{enr.status}</span>
                 </div>
                 <div className="text-sm text-gray-300 space-y-1">
-                  <p><span className="text-gray-500">Course:</span> {enr.course_name}</p>
-                  <p><span className="text-gray-500">Requested:</span> {formatDate(enr.enrolled_at)}</p>
-                  <p className="text-xs"><span className="text-gray-500">Remarks:</span> {enr.admin_remarks || "—"}</p>
+                  <p><span className="text-gray-400">Course:</span> {enr.course_name}</p>
+                  <p><span className="text-gray-400">Requested:</span> {formatDate(enr.enrolled_at)}</p>
+                  <p className="text-xs"><span className="text-gray-400">Remarks:</span> {enr.admin_remarks || "—"}</p>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
                   <button type="button" onClick={() => openDetail(enr)} className="px-3 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-xs font-semibold cursor-pointer">View</button>
@@ -590,19 +590,19 @@ export default function AdminEnrollments() {
                   <div className="bg-gray-900/40 border border-gray-700 rounded-lg p-4">
                     <h4 className="text-sm font-bold text-white mb-2 flex items-center gap-2"><i className="bi bi-person text-amber-400"></i> Student</h4>
                     <div className="text-sm text-gray-300 space-y-1">
-                      <p><span className="text-gray-500">Name:</span> {detail.student?.full_name || detail.student_name || "—"}</p>
-                      <p><span className="text-gray-500">Email:</span> {detail.student?.email || detail.student_email || "—"}</p>
-                      <p><span className="text-gray-500">Phone:</span> {detail.student?.phone || "—"}</p>
-                      <p><span className="text-gray-500">Registered:</span> {formatDate(detail.student?.registration_date)}</p>
+                      <p><span className="text-gray-400">Name:</span> {detail.student?.full_name || detail.student_name || "—"}</p>
+                      <p><span className="text-gray-400">Email:</span> {detail.student?.email || detail.student_email || "—"}</p>
+                      <p><span className="text-gray-400">Phone:</span> {detail.student?.phone || "—"}</p>
+                      <p><span className="text-gray-400">Registered:</span> {formatDate(detail.student?.registration_date)}</p>
                     </div>
                   </div>
                   <div className="bg-gray-900/40 border border-gray-700 rounded-lg p-4">
                     <h4 className="text-sm font-bold text-white mb-2 flex items-center gap-2"><i className="bi bi-journal-bookmark text-purple-400"></i> Course</h4>
                     <div className="text-sm text-gray-300 space-y-1">
-                      <p><span className="text-gray-500">Name:</span> {detail.course?.name || detail.course_name || "—"}</p>
-                      <p><span className="text-gray-500">Category:</span> {detail.course?.category_label || "—"}</p>
-                      <p><span className="text-gray-500">Duration:</span> {detail.course?.duration || "—"}</p>
-                      <p><span className="text-gray-500">Active:</span> {detail.course?.is_active ? "Yes" : "No"}</p>
+                      <p><span className="text-gray-400">Name:</span> {detail.course?.name || detail.course_name || "—"}</p>
+                      <p><span className="text-gray-400">Category:</span> {detail.course?.category_label || "—"}</p>
+                      <p><span className="text-gray-400">Duration:</span> {detail.course?.duration || "—"}</p>
+                      <p><span className="text-gray-400">Active:</span> {detail.course?.is_active ? "Yes" : "No"}</p>
                     </div>
                   </div>
                 </div>
@@ -628,7 +628,7 @@ export default function AdminEnrollments() {
                     onChange={(e) => setRemarksDraft(e.target.value)}
                     rows={3}
                     placeholder="Add remarks for this enrollment (internal administrative notes)..."
-                    className={`w-full px-3 py-2 bg-gray-900 border rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none ${
+                    className={`w-full px-3 py-2 bg-gray-900 border rounded-lg text-sm text-white placeholder-gray-400 focus:outline-none ${
                       remarksDraft.length > 1000
                         ? "border-red-500 focus:ring-2 focus:ring-red-500"
                         : "border-gray-700 focus:ring-2 focus:ring-amber-500"
@@ -681,7 +681,7 @@ export default function AdminEnrollments() {
             </p>
             {remarksDraft && (
               <p className="text-xs text-gray-400 mb-4 bg-gray-900/60 p-2.5 rounded border border-gray-700 line-clamp-3">
-                <span className="text-gray-500 font-semibold block mb-0.5">Remarks to save:</span>
+                <span className="text-gray-400 font-semibold block mb-0.5">Remarks to save:</span>
                 {remarksDraft}
               </p>
             )}

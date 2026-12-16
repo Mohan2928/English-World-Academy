@@ -382,7 +382,7 @@ export default function AdminReports() {
                   );
                 })}
                 {(!overviewData.courses?.popular_courses || overviewData.courses.popular_courses.length === 0) && (
-                  <p className="text-center py-6 text-gray-500 text-xs">No course enrollments recorded.</p>
+                  <p className="text-center py-6 text-gray-400 text-xs">No course enrollments recorded.</p>
                 )}
               </div>
             </div>
@@ -457,7 +457,7 @@ export default function AdminReports() {
                 placeholder="Search by student name, email, phone..."
                 value={studentSearch}
                 onChange={(e) => setStudentSearch(e.target.value)}
-                className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-500 w-full sm:w-80"
+                className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-400 w-full sm:w-80"
               />
               <select
                 value={studentStatus}
@@ -532,7 +532,7 @@ export default function AdminReports() {
                             ))}
                           </div>
                         ) : (
-                          <span className="text-gray-500 italic">None</span>
+                          <span className="text-gray-400 italic">None</span>
                         )}
                       </td>
                       <td className="py-3 px-4">
@@ -545,7 +545,7 @@ export default function AdminReports() {
                             ))}
                           </div>
                         ) : (
-                          <span className="text-gray-500">—</span>
+                          <span className="text-gray-400">—</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-gray-400">
@@ -555,7 +555,7 @@ export default function AdminReports() {
                   ))}
                   {(!studentsData.students || studentsData.students.length === 0) && (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-500">
+                      <td colSpan={6} className="py-8 text-center text-gray-400">
                         No students matching the criteria found.
                       </td>
                     </tr>
@@ -646,7 +646,7 @@ export default function AdminReports() {
                   ))}
                   {(!coursesData.courses || coursesData.courses.length === 0) && (
                     <tr>
-                      <td colSpan={9} className="py-8 text-center text-gray-500">
+                      <td colSpan={9} className="py-8 text-center text-gray-400">
                         No courses found in database.
                       </td>
                     </tr>
@@ -716,7 +716,7 @@ export default function AdminReports() {
                   ))}
                   {(!coursesData.enrollments || coursesData.enrollments.length === 0) && (
                     <tr>
-                      <td colSpan={4} className="py-8 text-center text-gray-500">
+                      <td colSpan={4} className="py-8 text-center text-gray-400">
                         No enrollment records match the selected filters.
                       </td>
                     </tr>
@@ -812,7 +812,7 @@ export default function AdminReports() {
                   ))}
                   {(!learningData.quiz_performance || learningData.quiz_performance.length === 0) && (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-gray-500">
+                      <td colSpan={8} className="py-8 text-center text-gray-400">
                         No quiz records available.
                       </td>
                     </tr>
@@ -871,7 +871,7 @@ export default function AdminReports() {
                   ))}
                   {(!learningData.recent_attempts || learningData.recent_attempts.length === 0) && (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-500">
+                      <td colSpan={6} className="py-8 text-center text-gray-400">
                         No quiz attempts recorded yet.
                       </td>
                     </tr>
@@ -1035,7 +1035,7 @@ export default function AdminReports() {
                   ))}
                   {(!enquiriesReviewsData.enquiries?.records || enquiriesReviewsData.enquiries.records.length === 0) && (
                     <tr>
-                      <td colSpan={4} className="py-8 text-center text-gray-500">
+                      <td colSpan={4} className="py-8 text-center text-gray-400">
                         No enquiry records match the selected filters.
                       </td>
                     </tr>
@@ -1094,7 +1094,7 @@ export default function AdminReports() {
                   ))}
                   {(!enquiriesReviewsData.reviews?.records || enquiriesReviewsData.reviews.records.length === 0) && (
                     <tr>
-                      <td colSpan={4} className="py-8 text-center text-gray-500">
+                      <td colSpan={4} className="py-8 text-center text-gray-400">
                         No review records match the selected filters.
                       </td>
                     </tr>

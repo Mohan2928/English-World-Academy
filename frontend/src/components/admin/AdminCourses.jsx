@@ -337,7 +337,7 @@ export default function AdminCourses() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by course name or keyword..."
-            className="w-full pl-9 pr-4 py-2 bg-gray-900/90 border border-gray-700 rounded-lg text-white text-xs sm:text-sm placeholder-gray-500 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+            className="w-full pl-9 pr-4 py-2 bg-gray-900/90 border border-gray-700 rounded-lg text-white text-xs sm:text-sm placeholder-gray-400 focus:ring-2 focus:ring-amber-500 focus:outline-none"
           />
         </div>
 
@@ -399,7 +399,7 @@ export default function AdminCourses() {
         </div>
       ) : courses.length === 0 ? (
         <div className="p-12 text-center bg-gray-800/40 border border-gray-700/60 rounded-xl">
-          <i className="bi bi-journal-x text-gray-500 text-4xl mb-3 inline-block"></i>
+          <i className="bi bi-journal-x text-gray-400 text-4xl mb-3 inline-block"></i>
           <h3 className="text-white font-bold text-base">No courses found</h3>
           <p className="text-gray-400 text-xs sm:text-sm mt-1 max-w-sm mx-auto">
             {search || categoryFilter || statusFilter
@@ -435,7 +435,7 @@ export default function AdminCourses() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center text-gray-600">
+                  <div className="w-full h-full flex flex-col items-center justify-center text-gray-400">
                     <i className="bi bi-image text-3xl mb-1"></i>
                     <span className="text-xs">No image provided</span>
                   </div>
@@ -650,7 +650,7 @@ export default function AdminCourses() {
                     className="w-full pl-8 pr-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-white text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none font-mono"
                   />
                 </div>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-gray-400 mt-1">
                   Fee remains private and strictly hidden from students and public website.
                 </p>
               </div>

@@ -232,9 +232,9 @@ export default function AdminGallery() {
         </div>
       ) : images.length === 0 ? (
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-12 text-center text-gray-400">
-          <i className="bi bi-images text-4xl mb-3 inline-block text-gray-600"></i>
+          <i className="bi bi-images text-4xl mb-3 inline-block text-gray-400"></i>
           <p className="text-base font-semibold text-gray-300">No gallery images found</p>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-gray-400 mt-1">
             {searchTerm
               ? "No photos match your search query."
               : "Click 'Upload Photo' to add your first photo."}
@@ -261,7 +261,7 @@ export default function AdminGallery() {
                   <h3 className="font-semibold text-white text-sm line-clamp-1" title={item.title}>
                     {item.title}
                   </h3>
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-sm text-gray-400 mt-1">
                     {item.uploaded_at
                       ? new Date(item.uploaded_at).toLocaleDateString("en-IN", {
                           year: "numeric",

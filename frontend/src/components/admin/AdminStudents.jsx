@@ -276,13 +276,13 @@ export default function AdminStudents() {
 
       <form onSubmit={handleSearchSubmit} className="flex flex-col lg:flex-row gap-3">
         <div className="relative flex-1">
-          <i className="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"></i>
+          <i className="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
           <input
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by name, email, or phone"
-            className="w-full pl-10 pr-3 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-500 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none"
+            className="w-full pl-10 pr-3 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-400 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -445,9 +445,9 @@ export default function AdminStudents() {
         </div>
       ) : students.length === 0 ? (
         <div className="py-16 text-center bg-gray-800/50 border border-gray-700 rounded-xl">
-          <i className="bi bi-people text-4xl text-gray-500 mb-3 block"></i>
+          <i className="bi bi-people text-4xl text-gray-400 mb-3 block"></i>
           <p className="text-gray-300 font-semibold">No students found.</p>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-gray-400 text-sm mt-1">
             {search || statusFilter ? "Try adjusting your search or filter." : "Registered students will appear here."}
           </p>
         </div>
@@ -536,9 +536,9 @@ export default function AdminStudents() {
                   </span>
                 </div>
                 <div className="text-sm text-gray-300 space-y-1">
-                  <p><span className="text-gray-500">Email:</span> {s.email}</p>
-                  <p><span className="text-gray-500">Phone:</span> {s.phone || "—"}</p>
-                  <p><span className="text-gray-500">Registered:</span> {formatDate(s.registration_date)}</p>
+                  <p><span className="text-gray-400">Email:</span> {s.email}</p>
+                  <p><span className="text-gray-400">Phone:</span> {s.phone || "—"}</p>
+                  <p><span className="text-gray-400">Registered:</span> {formatDate(s.registration_date)}</p>
                 </div>
                 <div className="flex gap-2 pt-1">
                   <Link

@@ -118,7 +118,7 @@ export default function AdminResetPassword() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Enter a strong password"
-                className="w-full px-3.5 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-white placeholder-gray-500 text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-white placeholder-gray-400 text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none"
               />
             </div>
 
@@ -133,7 +133,7 @@ export default function AdminResetPassword() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter new password"
-                className="w-full px-3.5 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-white placeholder-gray-500 text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-white placeholder-gray-400 text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none"
               />
             </div>
 

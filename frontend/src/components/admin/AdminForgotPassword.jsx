@@ -79,7 +79,7 @@ export default function AdminForgotPassword() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@englishworldacademy.com"
-              className="w-full px-3.5 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-white placeholder-gray-500 text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-white placeholder-gray-400 text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none"
             />
           </div>
 

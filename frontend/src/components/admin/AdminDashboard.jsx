@@ -266,7 +266,7 @@ export default function AdminDashboard({ onNavigateTab }) {
           </div>
 
           {recent_enrollments.length === 0 ? (
-            <p className="py-8 text-center text-gray-500 text-sm">No enrollment activity recorded yet.</p>
+            <p className="py-8 text-center text-gray-400 text-sm">No enrollment activity recorded yet.</p>
           ) : (
             <div className="divide-y divide-gray-700/80">
               {recent_enrollments.map((enr) => (
@@ -312,7 +312,7 @@ export default function AdminDashboard({ onNavigateTab }) {
           </div>
 
           {recent_enquiries.length === 0 ? (
-            <p className="py-8 text-center text-gray-500 text-sm">No incoming enquiries recorded yet.</p>
+            <p className="py-8 text-center text-gray-400 text-sm">No incoming enquiries recorded yet.</p>
           ) : (
             <div className="divide-y divide-gray-700/80">
               {recent_enquiries.map((enq) => {
@@ -339,12 +339,12 @@ export default function AdminDashboard({ onNavigateTab }) {
                           {enq.status || "new"}
                         </span>
                       </div>
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-gray-400">
                         {new Date(enq.created_at).toLocaleDateString()}
                       </span>
                     </div>
                     <p className="text-xs text-gray-400 line-clamp-1 truncate">{enq.message}</p>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <p className="text-sm text-gray-400 mt-1">
                       📞 {enq.phone} • ✉️ {enq.email}
                     </p>
                   </div>

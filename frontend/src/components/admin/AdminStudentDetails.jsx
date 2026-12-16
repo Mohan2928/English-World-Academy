@@ -288,23 +288,23 @@ export default function AdminStudentDetails() {
           </h2>
           <div className="space-y-3 text-sm">
             <div>
-              <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold">Full Name</p>
+              <p className="text-xs uppercase tracking-wider text-gray-400 font-semibold">Full Name</p>
               <p className="text-gray-100">{student.full_name || "—"}</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold">Email</p>
+              <p className="text-xs uppercase tracking-wider text-gray-400 font-semibold">Email</p>
               <p className="text-gray-100 break-all">{student.email || "—"}</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold">Phone</p>
+              <p className="text-xs uppercase tracking-wider text-gray-400 font-semibold">Phone</p>
               <p className="text-gray-100">{student.phone || "—"}</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold">Registration Date</p>
+              <p className="text-xs uppercase tracking-wider text-gray-400 font-semibold">Registration Date</p>
               <p className="text-gray-100">{formatDate(student.registration_date)}</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold">Account Status</p>
+              <p className="text-xs uppercase tracking-wider text-gray-400 font-semibold">Account Status</p>
               <div className="flex items-center justify-between mt-1">
                 <span className={student.is_active ? "text-green-400 font-semibold" : "text-gray-400 font-semibold"}>
                   {student.is_active ? "Active" : "Deactivated"}
@@ -344,7 +344,7 @@ export default function AdminStudentDetails() {
 
           {enrollments.length === 0 ? (
             <div className="py-10 text-center bg-gray-900/40 rounded-lg border border-dashed border-gray-700">
-              <i className="bi bi-journal-x text-3xl text-gray-500 mb-2 block"></i>
+              <i className="bi bi-journal-x text-3xl text-gray-400 mb-2 block"></i>
               <p className="text-gray-400 text-sm">No enrollment records for this student.</p>
             </div>
           ) : (
@@ -374,7 +374,7 @@ export default function AdminStudentDetails() {
                         {enr.admin_remarks ? (
                           <span className="line-clamp-2">{enr.admin_remarks}</span>
                         ) : (
-                          <span className="text-gray-500">—</span>
+                          <span className="text-gray-400">—</span>
                         )}
                       </td>
                     </tr>

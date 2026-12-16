@@ -206,7 +206,7 @@ export default function AdminEnquiries() {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search by prospect name, email, phone, or message text..."
-              className="w-full pl-10 pr-4 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none focus:border-sky-500"
+              className="w-full pl-10 pr-4 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-400 focus:outline-none focus:border-sky-500"
             />
           </div>
           <button
@@ -299,10 +299,10 @@ export default function AdminEnquiries() {
             </button>
           </div>
         ) : enquiries.length === 0 ? (
-          <div className="py-16 text-center text-gray-500 space-y-2">
-            <i className="bi bi-inbox text-4xl text-gray-600"></i>
+          <div className="py-16 text-center text-gray-400 space-y-2">
+            <i className="bi bi-inbox text-4xl text-gray-400"></i>
             <p className="text-base font-semibold text-gray-300">No enquiries found</p>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-400">
               {search || typeFilter !== "all" || statusFilter
                 ? "Try adjusting your search criteria or resetting filters."
                 : "No incoming contact or demo requests have been received yet."}
@@ -389,7 +389,7 @@ export default function AdminEnquiries() {
                     </td>
                     <td className="px-5 py-4 whitespace-nowrap text-xs text-gray-400">
                       <div>{new Date(enq.created_at).toLocaleDateString()}</div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-sm text-gray-400">
                         {new Date(enq.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </div>
                     </td>
@@ -590,14 +590,14 @@ export default function AdminEnquiries() {
                   <label className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                     <i className="bi bi-journal-text"></i> Internal Administrative Notes
                   </label>
-                  <span className="text-sm text-gray-500">Visible only to academy staff</span>
+                  <span className="text-sm text-gray-400">Visible only to academy staff</span>
                 </div>
                 <textarea
                   rows={4}
                   value={draftNotes}
                   onChange={(e) => setDraftNotes(e.target.value)}
                   placeholder="Record follow-up logs, counselor observations, demo batch confirmation details..."
-                  className="w-full p-3 bg-gray-800 border border-gray-700 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amber-500"
+                  className="w-full p-3 bg-gray-800 border border-gray-700 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-none focus:border-amber-500"
                 ></textarea>
               </div>
             </div>

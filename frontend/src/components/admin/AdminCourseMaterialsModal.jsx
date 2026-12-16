@@ -472,7 +472,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
                     onChange={handleFileChange}
                     className="w-full text-xs text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-700 file:text-gray-200 hover:file:bg-gray-600 cursor-pointer"
                   />
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-sm text-gray-400 mt-1">
                     {formData.material_type === "document" && "Only .pdf files up to 25 MB."}
                     {formData.material_type === "archive" && "Only .zip bundles up to 50 MB."}
                     {formData.material_type === "video" && "Only .mp4 or .webm lesson recordings up to 100 MB."}
@@ -554,7 +554,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
             </div>
           ) : filteredMaterials.length === 0 ? (
             <div className="p-8 text-center bg-gray-900/40 border border-gray-700/60 rounded-xl text-gray-400">
-              <i className="bi bi-folder-x text-3xl mb-2 inline-block text-gray-500"></i>
+              <i className="bi bi-folder-x text-3xl mb-2 inline-block text-gray-400"></i>
               <p className="text-sm font-semibold text-white">No materials available</p>
               <p className="text-xs mt-1">
                 {activeFilter === "all"
@@ -588,7 +588,7 @@ export default function AdminCourseMaterialsModal({ course, onClose }) {
                         {mat.description}
                       </p>
                     )}
-                    <div className="flex items-center gap-3 text-sm text-gray-500">
+                    <div className="flex items-center gap-3 text-sm text-gray-400">
                       {mat.file_size_formatted && (
                         <span><i className="bi bi-hdd mr-1"></i>{mat.file_size_formatted}</span>
                       )}
