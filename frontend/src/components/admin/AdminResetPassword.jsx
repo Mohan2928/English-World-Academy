@@ -69,7 +69,7 @@ export default function AdminResetPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-slate-900 to-gray-800 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="admin-scale min-h-screen bg-gradient-to-br from-gray-900 via-slate-900 to-gray-800 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-6 bg-gray-800/90 backdrop-blur-md p-8 sm:p-10 rounded-2xl shadow-2xl border border-gray-700">
         <div className="text-center">
           <Link to="/" className="inline-block mb-3">

@@ -27,7 +27,7 @@ export default function AdminLayout() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-900 text-gray-100 flex flex-col">
+    <div className="admin-scale min-h-screen bg-gray-900 text-gray-100 flex flex-col">
       <header className="bg-blue-900 border-b border-blue-800 sticky top-0 z-40 shadow-sm">
         <div className="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
