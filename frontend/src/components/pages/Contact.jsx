@@ -134,7 +134,7 @@ export default function Contact() {
                   <button
                     type="submit"
                     disabled={state.loading}
-                    className="w-full sm:w-auto max-w-[220px] py-3 px-7 bg-blue-600 hover:bg-blue-700 text-white text-base font-semibold rounded-lg shadow transition duration-150 ease-in-out disabled:opacity-60 cursor-pointer"
+                    className="w-full sm:w-auto sm:min-w-[180px] py-3 px-7 bg-blue-600 hover:bg-blue-700 text-white text-base font-semibold rounded-lg shadow transition duration-150 ease-in-out disabled:opacity-60 cursor-pointer"
                   >
                     {state.loading ? "Sending Message..." : "Send Enquiry"}
                   </button>
