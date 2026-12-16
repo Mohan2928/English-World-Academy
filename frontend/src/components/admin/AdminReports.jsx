@@ -1025,7 +1025,7 @@ export default function AdminReports() {
                       <td className="py-3 px-4 max-w-xs truncate">{item.message}</td>
                       <td className="py-3 px-4">
                         <span className="px-2 py-0.5 rounded text-sm font-bold uppercase bg-blue-900/50 text-blue-300 border border-blue-700">
-                          {item.status.replace("_", " ")}
+                          {(item.status ?? "").replace("_", " ")}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-gray-400">

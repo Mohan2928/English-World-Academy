@@ -33,6 +33,18 @@ export default function AdminStudentDetails() {
   const [resettingPassword, setResettingPassword] = useState(false);
   const [issuedTempPassword, setIssuedTempPassword] = useState("");
   const [copiedTempPassword, setCopiedTempPassword] = useState(false);
+  const [copyPasswordError, setCopyPasswordError] = useState("");
+
+  const handleCopyTemporaryPassword = async () => {
+    try {
+      await navigator.clipboard.writeText(issuedTempPassword);
+      setCopiedTempPassword(true);
+      setCopyPasswordError("");
+    } catch {
+      setCopiedTempPassword(false);
+      setCopyPasswordError("Clipboard access is unavailable. Select and copy the temporary password manually.");
+    }
+  };
 
   const handleResetStudentPassword = async () => {
     setResettingPassword(true);
@@ -40,6 +52,7 @@ export default function AdminStudentDetails() {
     setActionSuccess("");
     setIssuedTempPassword("");
     setCopiedTempPassword(false);
+    setCopyPasswordError("");
     try {
       const data = await apiPost(`/api/admin/students/${id}/reset-password/`, {});
       setIssuedTempPassword(data?.temporary_password || "");
@@ -397,6 +410,7 @@ export default function AdminStudentDetails() {
               onClick={() => {
                 setIssuedTempPassword("");
                 setCopiedTempPassword(false);
+                setCopyPasswordError("");
               }}
               className="text-xs text-amber-200 hover:text-white underline cursor-pointer"
             >
@@ -412,15 +426,13 @@ export default function AdminStudentDetails() {
             </code>
             <button
               type="button"
-              onClick={() => {
-                navigator.clipboard?.writeText(issuedTempPassword);
-                setCopiedTempPassword(true);
-              }}
+              onClick={handleCopyTemporaryPassword}
               className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-gray-900 rounded-lg text-xs font-bold cursor-pointer"
             >
               {copiedTempPassword ? "Copied!" : "Copy Password"}
             </button>
           </div>
+          {copyPasswordError && <p className="text-xs text-red-300">{copyPasswordError}</p>}
         </div>
       )}
 
