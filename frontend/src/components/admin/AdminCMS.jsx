@@ -27,6 +27,7 @@ export default function AdminCMS() {
   const [formData, setFormData] = useState({});
   const [bannerFile, setBannerFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState("");
 
   const fetchCMSData = useCallback(async () => {
     setLoading(true);
@@ -86,6 +87,7 @@ export default function AdminCMS() {
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
+    setFormError("");
     setFeedback({ text: "", isError: false });
 
     try {
@@ -132,6 +134,7 @@ export default function AdminCMS() {
       fetchCMSData();
       setFeedback({ text: "Content saved successfully!", isError: false });
     } catch (err) {
+      setFormError(err.message);
       setFeedback({ text: err.message, isError: true });
     } finally {
       setSubmitting(false);
@@ -293,6 +296,11 @@ export default function AdminCMS() {
             </div>
 
             <form onSubmit={handleFormSubmit} className="space-y-3 text-xs">
+              {formError && (
+                <div className="p-3 bg-red-950/60 border border-red-700 text-red-200 rounded-lg font-medium">
+                  {formError}
+                </div>
+              )}
               {activeTab === "pages" && (
                 <>
                   <div>

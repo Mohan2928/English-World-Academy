@@ -602,6 +602,12 @@ export default function AdminEnquiries() {
               </div>
             </div>
 
+            {actionError && (
+              <div className="mx-6 mt-4 p-3 bg-red-950/60 border border-red-700 text-red-200 rounded-lg text-sm font-medium">
+                {actionError}
+              </div>
+            )}
+
             {/* Modal Footer */}
             <div className="px-6 py-4 bg-gray-850 border-t border-gray-800 flex items-center justify-between">
               <button

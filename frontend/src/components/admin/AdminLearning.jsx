@@ -295,6 +295,7 @@ export default function AdminLearning() {
         isError: false,
       });
     } catch (err) {
+      setFormError(err.message);
       setFeedback({ text: err.message, isError: true });
     } finally {
       setSubmitting(false);
@@ -838,7 +839,7 @@ export default function AdminLearning() {
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || coursesLoading || !!coursesError}
                   className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? "Saving..." : "Save Content"}
