@@ -776,6 +776,10 @@ export default function AdminEnrollments() {
                               type="button"
                               role="option"
                               aria-selected={String(s.id) === String(assignStudentId)}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                selectAssignStudent(s);
+                              }}
                               // onMouseDown fires before the input's onBlur closes the list.
                               onMouseDown={(e) => {
                                 e.preventDefault();
